@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PathFinder — Learn English</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif']},colors:{brand:{400:'#38bdf8',500:'#6366f1',600:'#4f46e5'},ink:'#0a1120'}}}}
+// Backend proxy can be injected by a host page / backend template, e.g.:
+// window.PATHFINDER_ENV = { BACKEND_PROXY_URL: "https://your-backend.example/api/chat" }
+// No private LLM API keys are ever placed in this frontend file.
+window.PATHFINDER_ENV = window.PATHFINDER_ENV || {};
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:#eef2f7;color:#0f172a}
+html.dark body{background:#070e1c;color:#eef2ff}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 6px 22px rgba(15,23,42,.05)}
+html.dark .card{background:#101b31;border-color:#1e2e4a;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.card2{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:16px}
+html.dark .card2{background:#0c1628;border-color:#1d2c49}
+.muted{color:#64748b} html.dark .muted{color:#8ea0bd}
+.input{width:100%;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:14px;padding:12px 14px;font-size:14px;outline:none;color:#0f172a}
+html.dark .input{background:#0c1628;border-color:#243656;color:#fff}
+.input:focus{border-color:#6366f1}
+.chip{white-space:nowrap;border:1.5px solid #cbd5e1;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;background:transparent}
+html.dark .chip{border-color:#2a3d63}
+.chip.on{background:#4f46e5;border-color:#4f46e5;color:#fff}
+.chip:active{transform:scale(.97)}
+.btn{background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff;font-weight:800;border-radius:14px;padding:12px 16px;font-size:14px;box-shadow:0 8px 20px rgba(99,102,241,.35)}
+.btn:active{transform:scale(.98)}
+.btn-ghost{border:1.5px solid #cbd5e1;border-radius:14px;padding:11px 14px;font-weight:700;font-size:13px}
+html.dark .btn-ghost{border-color:#2a3d63}
+.iconbtn{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:1px solid #e2e8f0;background:#fff;flex:none}
+html.dark .iconbtn{background:#101b31;border-color:#223657}
+.langbtn{padding:5px 6px;font-size:11px;font-weight:800;border-radius:7px;min-width:30px;text-align:center}
+.langbtn.on{background:#4f46e5;color:#fff}
+.navbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 5px;font-size:9.5px;font-weight:700;color:#7c8aa5;border-radius:12px;line-height:1}
+.navbtn svg{width:20px;height:20px}
+.navbtn.on{color:#818cf8}
+.navbtn.on .navdot{opacity:1}
+.navdot{width:4px;height:4px;border-radius:99px;background:#38bdf8;opacity:0}
+.no-sb::-webkit-scrollbar{display:none}.no-sb{scrollbar-width:none}
+.bar{border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#38bdf8,#6366f1);min-height:6px;transition:height .6s cubic-bezier(.2,.8,.2,1)}
+.fade{animation:fade .35s ease both}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pop{animation:pop .25s ease both}@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.bar-wrap{height:10px;border-radius:99px;background:#e2e8f0;overflow:hidden}html.dark .bar-wrap{background:#1c2b47}
+.bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#6366f1,#06b6d4);transition:width .5s ease}
+.selcard{border:2px solid #e2e8f0;border-radius:16px;padding:12px;cursor:pointer;text-align:left;width:100%;background:transparent}
+html.dark .selcard{border-color:#26395e}
+.selcard.on{border-color:#6366f1;background:rgba(99,102,241,.09)}
+.msg{max-width:84%;padding:10px 13px;border-radius:18px;font-size:13.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.msg.ai{background:#fff;border:1px solid #e2e8f0;border-bottom-left-radius:6px}
+html.dark .msg.ai{background:#13223e;border-color:#223657}
+.msg.me{background:linear-gradient(135deg,#6366f1,#0891b2);color:#fff;margin-left:auto;border-bottom-right-radius:6px}
+.dotty{width:7px;height:7px;border-radius:99px;background:#94a3b8;animation:bl 1s infinite}
+@keyframes bl{0%,100%{opacity:.3}50%{opacity:1}}
+.taskrow{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:16px}
+input[type=checkbox].cb{width:22px;height:22px;accent-color:#6366f1;flex:none;margin-top:1px;cursor:pointer}
+input[type=range]{accent-color:#6366f1}
+.badge{font-size:10px;font-weight:800;padding:4px 8px;border-radius:999px;white-space:nowrap}
+.sceneimg{height:170px;border-radius:18px;background-size:cover;background-position:center;position:relative;overflow:hidden}
+select.input{appearance:none}
+.qopt{width:100%;text-align:left;border:1.5px solid #cbd5e1;border-radius:14px;padding:12px;font-size:13.5px;font-weight:600}
+html.dark .qopt{border-color:#2a3d63}
+.qopt.sel{border-color:#6366f1;background:rgba(99,102,241,.12)}
+.qopt.good{border-color:#10b981;background:rgba(16,185,129,.13)}
+.qopt.bad{border-color:#ef4444;background:rgba(239,68,68,.12)}
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- ══════════ TOP BAR ══════════ -->
+<header class="sticky top-0 z-40 backdrop-blur-xl bg-white/85 dark:bg-[#070e1c]/85 border-b border-slate-200 dark:border-[#1b2b47]">
+  <div class="max-w-3xl mx-auto px-3 h-[56px] flex items-center gap-1.5">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-8 h-8 rounded-xl grid place-items-center text-white font-black text-sm flex-none" style="background:linear-gradient(135deg,#6366f1,#06b6d4)">P</div>
+      <div class="font-extrabold tracking-tight text-[15px] truncate">Path<span class="text-indigo-500 dark:text-indigo-400">Finder</span></div>
+    </div>
+    <div class="flex-1"></div>
+    <div class="flex items-center rounded-[10px] border border-slate-200 dark:border-[#223657] bg-slate-50 dark:bg-[#101b31] p-0.5 flex-none" id="langSwitch">
+      <button class="langbtn" data-lang="ru" onclick="setLang('ru')">RU</button>
+      <button class="langbtn" data-lang="en" onclick="setLang('en')">EN</button>
+      <button class="langbtn" data-lang="uz" onclick="setLang('uz')">UZ</button>
+    </div>
+    <button class="iconbtn" onclick="toggleTheme()" aria-label="Theme">
+      <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <div class="relative flex-none">
+      <button class="iconbtn" onclick="togglePanel('notifPanel')" aria-label="Notifications">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
+      </button>
+      <div id="notifPanel" class="hidden absolute right-0 top-[42px] w-[270px] card p-3 z-50 pop"></div>
+    </div>
+    <button id="avatarBtn" onclick="openProfile()" class="w-[34px] h-[34px] rounded-[10px] grid place-items-center text-white font-extrabold text-[13px] flex-none" style="background:linear-gradient(135deg,#f59e0b,#ec4899)">?</button>
+  </div>
+</header>
+
+<!-- ══════════ MAIN ══════════ -->
+<main id="appMain" class="max-w-3xl mx-auto px-3 pt-4 pb-28">
+  <section id="page-dashboard"></section>
+  <section id="page-plan" class="hidden"></section>
+  <section id="page-class" class="hidden"></section>
+  <section id="page-today" class="hidden"></section>
+  <section id="page-test" class="hidden"></section>
+  <section id="page-ai" class="hidden"></section>
+</main>
+
+<!-- ══════════ BOTTOM NAV ══════════ -->
+<nav id="bottomNav" class="fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 dark:border-[#1b2b47] bg-white/92 dark:bg-[#0a1322]/95 backdrop-blur-xl" style="padding-bottom:env(safe-area-inset-bottom)">
+  <div class="max-w-3xl mx-auto grid grid-cols-6 px-1">
+    <button class="navbtn" data-nav="dashboard" onclick="goPage('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span data-i18n="nav_home"></span><span class="navdot"></span></button>
+    <button class="navbtn" data-nav="plan" onclick="goPage('plan')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 20H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h4v18zM9 2h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9"/><path d="M13 7h4M13 11h4"/></svg><span data-i18n="nav_plan"></span><span class="navdot"></span></button>
+    <button class="navbtn" data-nav="class" onclick="goPage('class')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 9h6M7 12h4"/></svg><span data-i18n="nav_class"></span><span class="navdot"></span></button>
+    <button class="navbtn" data-nav="today" onclick="goPage('today')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/></svg><span data-i18n="nav_today"></span><span class="navdot"></span></button>
+    <button class="navbtn" data-nav="test" onclick="goPage('test')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span data-i18n="nav_test"></span><span class="navdot"></span></button>
+    <button class="navbtn" data-nav="ai" onclick="goPage('ai')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3c-1.4 0-2.8-.3-4-.9L3 20l1.2-5.2A8.3 8.3 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg><span data-i18n="nav_ai"></span><span class="navdot"></span></button>
+  </div>
+</nav>
+
+<!-- ══════════ ONBOARDING ══════════ -->
+<div id="onboarding" class="hidden fixed inset-0 z-[60] overflow-y-auto bg-[#eef2f7] dark:bg-[#070e1c]">
+  <div class="max-w-md mx-auto px-4 py-6 min-h-full flex flex-col">
+    <div class="flex items-center gap-2">
+      <div class="w-9 h-9 rounded-xl grid place-items-center text-white font-black" style="background:linear-gradient(135deg,#6366f1,#06b6d4)">P</div>
+      <div class="font-extrabold text-lg">Path<span class="text-indigo-500">Finder</span></div>
+      <div class="flex-1"></div>
+      <div class="flex items-center rounded-[10px] border border-slate-300 dark:border-[#223657] p-0.5">
+        <button class="langbtn ob-lang" data-lang="ru" onclick="setLang('ru')">RU</button>
+        <button class="langbtn ob-lang" data-lang="en" onclick="setLang('en')">EN</button>
+        <button class="langbtn ob-lang" data-lang="uz" onclick="setLang('uz')">UZ</button>
+      </div>
+    </div>
+    <div class="flex gap-1.5 mt-6" id="obDots"><div class="h-1.5 flex-1 rounded-full bg-indigo-500"></div><div class="h-1.5 flex-1 rounded-full bg-slate-300 dark:bg-[#223657]"></div><div class="h-1.5 flex-1 rounded-full bg-slate-300 dark:bg-[#223657]"></div></div>
+    <div id="obBody" class="flex-1 mt-5"></div>
+  </div>
+</div>
+
+<!-- ══════════ PROFILE SHEET ══════════ -->
+<div id="profileModal" class="hidden fixed inset-0 z-[55]">
+  <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeProfile()"></div>
+  <div class="absolute bottom-0 inset-x-0 sm:inset-0 sm:m-auto sm:max-w-sm sm:h-fit card !rounded-t-3xl sm:!rounded-3xl p-5 pop max-w-md mx-auto w-full" id="profileBody"></div>
+</div>
+
+<script>
+/* ════════════════════════ i18n — single dictionary ════════════════════════ */
+const I18N={
+en:{nav_home:"Home",nav_plan:"Plan",nav_class:"Class",nav_today:"Today",nav_test:"Test",nav_ai:"AI Chat",
+morning:"Good morning",afternoon:"Good afternoon",evening:"Good evening",streak:"day streak",daysLeft:"days left",dayWord:"days",todayWord:"Today",
+activeGoal:"Active goal",progress:"Progress",changeGoal:"Change goal",quickClass:"Classroom",quickClassSub:"Lesson with Jasur",quickToday:"Today's tasks",doneOf:"done",
+milestones:"Monthly milestones",weeklyActivity:"Weekly activity",minShort:"min",month:"Month",months12:"12-week plan",
+m1t:"Foundations",m1d:"Sounds, basic words, Present Simple",m2t:"Communication",m2d:"Past, Future, dialogues",m3t:"Fluency",m3d:"Conditionals, speaking, final test",
+planTitle:"Roadmap",planSub:"12 weeks · 3 months",all:"All",active:"Active",lockedF:"Locked",week:"Week",grammar:"Grammar",topic:"Topic",outcome:"Outcome",
+status_done:"Done",status_active:"In Progress",status_locked:"Locked",
+classTitle:"Classroom",teacher:"Teacher Jasur",sceneClass:"Classroom",sceneGarden:"Garden",step:"Step",of:"of",askBtn:"Ask about this",prev:"Back",next:"Next",board:"Board",
+todayTitle:"Today",planForToday:"Your plan for today",workload:"Energy",low:"Low",normal:"Normal",extra:"Extra",unfinished:"Unfinished",completed:"Completed",emptyTasks:"Nothing here. Great job!",tasksWord:"tasks",
+type_vocab:"Vocabulary",type_grammar:"Grammar",type_listen:"Listening",type_speak:"Speaking",type_read:"Reading",type_write:"Writing",type_review:"Review",
+task_vocab:"Learn 10 new words",task_grammar:"Present Simple: 8 exercises",task_listen:"Listen: At the airport (audio)",task_speak:"Speak: introduce yourself 1 min",task_read:"Read a short text + 3 questions",task_write:"Write 5 sentences about your day",task_review:"Review yesterday's words",
+testTitle:"Tests",dailyQuiz:"Daily quiz",weeklyQuiz:"Weekly test",dailyDesc:"Quick check of today",weeklyDesc:"Bigger checkpoint test",qCount:"Questions",passLbl:"Pass",startBtn:"Start",resumeBtn:"Resume",submitBtn:"Finish",retakeBtn:"Retake",timeLeft:"Time",questionWord:"Question",savedAt:"Saved",yourScore:"Your score",passed:"Passed!",failed:"Try again",breakdown:"By topic",review:"Review",yourAns:"You",rightAns:"Correct",lastResult:"Last result",noResult:"No tests yet — start your first quiz!",bestScore:"Best",
+aiTitle:"AI Assistant",tutorMode:"Tutor",practiceMode:"Practice",demoMode:"Demo mode",liveMode:"Proxy on",contextLbl:"Context",typePh:"Type a message…",send:"Send",
+proxyLbl:"Backend proxy URL",proxyPh:"https://your-backend/api/chat",proxyNote:"No API key in the app. Without a proxy, smart demo answers are used.",saveBtn:"Save",
+chip_explain:"Explain grammar",chip_example:"Give an example",chip_quiz:"Quiz me",chip_correct:"Correct my sentence",chip_talk:"Practice dialogue",
+notif:"Notifications",n1t:"Daily quiz is ready",n1b:"5 questions · about 5 minutes",n2t:"Keep your streak",n2b:"Finish 1 task today",n3t:"Weekly test on Sunday",n3b:"Checkpoint for this week",now:"now",hAgo:"h ago",
+profile:"Profile",level:"Level",goalLbl:"Goal",deadlineLbl:"Deadline",dailyLbl:"Daily",resetBtn:"Reset all data",resetConfirm:"Delete profile, tasks, tests and chats?",close:"Close",nameLbl:"Name",
+welcome:"Build your path",welcomeSub:"Set a goal — we build a 12-week plan.",yourName:"Your name",namePh:"e.g. Amina",chooseGoal:"Your goal",chooseLang:"App language",nextBtn:"Next",backBtn:"Back",
+curLevel:"Current level",tarLevel:"Target level",dailyMins:"Minutes per day",summary:"Your plan",startBtn2:"Start learning",perDay:"min/day",weeksWord:"weeks",
+goal_travel:"Travel",goal_travel_d:"Trips & airports",goal_ielts:"IELTS",goal_ielts_d:"Exam prep",goal_work:"Work",goal_work_d:"Office & emails",goal_school:"School",goal_school_d:"Grades & homework",goal_speak:"Speaking",goal_speak_d:"Talk fluently",
+explainThis:"Explain this",classStarted:"Lesson",vocabTopic:"Vocabulary",grammarTopic:"Grammar",listeningTopic:"Listening",
+ai_welcome:"Hi! I am your AI tutor. Ask about grammar, words, or tap “Practice dialogue” and we will talk in English.",
+ai_present:"Present Simple is for habits and facts.\nForm: I/you/we/they + verb · he/she/it + verb + s.\nExamples: “She goes to work at 9.” · “They play football on Sundays.”\nSignal words: always, usually, every day.\nTry: make a sentence about your morning.",
+ai_past:"Past Simple is for finished actions in the past.\nForm: verb + ed, or irregular forms (go → went, see → saw).\nExample: “Yesterday I went to the market and bought tea.”\nSignal words: yesterday, last week, in 2020.",
+ai_example:"Here is an example:\n“She doesn't like coffee, but she drinks tea every morning.”\nNotice: doesn't + base verb (no -s after doesn't).",
+ai_quiz:"Quick quiz! Choose the correct one:\n“She ___ to school every day.”\nA) go  B) goes  C) going\nReply with A, B or C.",
+ai_travel:"Useful travel phrases:\n• “Where is the check-in desk?”\n• “I have a reservation.”\n• “How much is a ticket to Samarkand?”\n• “Can you help me, please?”",
+ai_vocab:"Let's grow vocabulary! Theme — daily routine:\nget up, have breakfast, go to work, come home, go to bed.\nSay each word aloud and make one sentence.",
+ai_correct_ok:"Corrected version above. Key rule: with did / doesn't, use the base verb (did you go, not went).",
+ai_generic:"Good question! Let's break it down:\n1) Look at the example on the board.\n2) Notice the verb form and word order.\n3) Make your own sentence — send it to me and I will check it.",
+ai_context:"Here is this step in simple words:\n",
+ai_exampleLbl:"Example",practiceStart:"Great, let's practice! Imagine: we are at the airport check-in desk. I will start:\n“Hello! Where are you flying today?”",
+prac1:"Nice! And how many bags do you have?",prac2:"Perfect. Here is your boarding pass. Your gate is B4. Have a great flight!",prac3:"You did great! Want to try a hotel dialogue next, or keep practicing here?",
+correctPrefix:"Here is the corrected sentence:"},
+ru:{nav_home:"Главная",nav_plan:"План",nav_class:"Класс",nav_today:"День",nav_test:"Тест",nav_ai:"Чат",
+morning:"Доброе утро",afternoon:"Добрый день",evening:"Добрый вечер",streak:"дней подряд",daysLeft:"дней осталось",dayWord:"дн.",todayWord:"Сегодня",
+activeGoal:"Активная цель",progress:"Прогресс",changeGoal:"Сменить цель",quickClass:"Класс",quickClassSub:"Урок с Жасуром",quickToday:"Задачи дня",doneOf:"готово",
+milestones:"Цели по месяцам",weeklyActivity:"Активность недели",minShort:"мин",month:"Месяц",months12:"План на 12 недель",
+m1t:"База",m1d:"Звуки, базовые слова, Present Simple",m2t:"Общение",m2d:"Прошедшее, будущее, диалоги",m3t:"Свободная речь",m3d:"Условия, говорение, финальный тест",
+planTitle:"План обучения",planSub:"12 недель · 3 месяца",all:"Все",active:"Активные",lockedF:"Закрытые",week:"Неделя",grammar:"Грамматика",topic:"Тема",outcome:"Результат",
+status_done:"Готово",status_active:"В процессе",status_locked:"Закрыто",
+classTitle:"Класс",teacher:"Учитель Жасур",sceneClass:"Класс",sceneGarden:"Сад",step:"Шаг",of:"из",askBtn:"Спросить об этом",prev:"Назад",next:"Далее",board:"Доска",
+todayTitle:"Сегодня",planForToday:"Ваш план на сегодня",workload:"Энергия",low:"Мало сил",normal:"Обычно",extra:"Максимум",unfinished:"Осталось",completed:"Готово",emptyTasks:"Здесь пусто. Отличная работа!",tasksWord:"задач",
+type_vocab:"Слова",type_grammar:"Грамматика",type_listen:"Аудирование",type_speak:"Говорение",type_read:"Чтение",type_write:"Письмо",type_review:"Повторение",
+task_vocab:"Выучить 10 новых слов",task_grammar:"Present Simple: 8 упражнений",task_listen:"Аудио: В аэропорту",task_speak:"Говорить: рассказ о себе 1 мин",task_read:"Прочитать текст + 3 вопроса",task_write:"Написать 5 предложений о дне",task_review:"Повторить вчерашние слова",
+testTitle:"Тесты",dailyQuiz:"Тест дня",weeklyQuiz:"Тест недели",dailyDesc:"Быстрая проверка дня",weeklyDesc:"Большой контрольный тест",qCount:"Вопросов",passLbl:"Проходной",startBtn:"Начать",resumeBtn:"Продолжить",submitBtn:"Завершить",retakeBtn:"Ещё раз",timeLeft:"Время",questionWord:"Вопрос",savedAt:"Сохранено",yourScore:"Ваш результат",passed:"Сдано!",failed:"Попробуйте ещё",breakdown:"По темам",review:"Разбор",yourAns:"Вы",rightAns:"Верно",lastResult:"Последний результат",noResult:"Тестов пока нет — начните первый!",bestScore:"Лучший",
+aiTitle:"AI-помощник",tutorMode:"Учитель",practiceMode:"Практика",demoMode:"Демо-режим",liveMode:"Прокси вкл.",contextLbl:"Контекст",typePh:"Напишите сообщение…",send:"Отправить",
+proxyLbl:"URL бэкенд-прокси",proxyPh:"https://your-backend/api/chat",proxyNote:"В приложении нет API-ключей. Без прокси — умные демо-ответы.",saveBtn:"Сохранить",
+chip_explain:"Объясни грамматику",chip_example:"Дай пример",chip_quiz:"Проверь меня",chip_correct:"Исправь предложение",chip_talk:"Диалог-практика",
+notif:"Уведомления",n1t:"Тест дня готов",n1b:"5 вопросов · около 5 минут",n2t:"Сохраните серию",n2b:"Выполните 1 задачу сегодня",n3t:"Тест недели в воскресенье",n3b:"Контрольная точка недели",now:"сейчас",hAgo:"ч назад",
+profile:"Профиль",level:"Уровень",goalLbl:"Цель",deadlineLbl:"Срок",dailyLbl:"В день",resetBtn:"Сбросить все данные",resetConfirm:"Удалить профиль, задачи, тесты и чаты?",close:"Закрыть",nameLbl:"Имя",
+welcome:"Ваш путь к цели",welcomeSub:"Выберите цель — соберём план на 12 недель.",yourName:"Ваше имя",namePh:"например, Амина",chooseGoal:"Ваша цель",chooseLang:"Язык приложения",nextBtn:"Далее",backBtn:"Назад",
+curLevel:"Текущий уровень",tarLevel:"Целевой уровень",dailyMins:"Минут в день",summary:"Ваш план",startBtn2:"Начать учиться",perDay:"мин/день",weeksWord:"недель",
+goal_travel:"Путешествия",goal_travel_d:"Поездки и аэропорты",goal_ielts:"IELTS",goal_ielts_d:"Подготовка к экзамену",goal_work:"Работа",goal_work_d:"Офис и письма",goal_school:"Школа",goal_school_d:"Оценки и домашка",goal_speak:"Говорение",goal_speak_d:"Свободная речь",
+explainThis:"Объясни это",classStarted:"Урок",vocabTopic:"Слова",grammarTopic:"Грамматика",listeningTopic:"Аудирование",
+ai_welcome:"Привет! Я ваш AI-учитель. Спросите о грамматике или словах, либо нажмите «Диалог-практика» — поговорим по-английски.",
+ai_present:"Present Simple — для привычек и фактов.\nФорма: I/you/we/they + глагол · he/she/it + глагол + s.\nПримеры: «She goes to work at 9.» · «They play football on Sundays.»\nСлова-сигналы: always, usually, every day.\nПопробуйте: составьте предложение о своём утре.",
+ai_past:"Past Simple — для завершённых действий в прошлом.\nФорма: глагол + ed или неправильные формы (go → went, see → saw).\nПример: «Yesterday I went to the market and bought tea.»\nСлова-сигналы: yesterday, last week, in 2020.",
+ai_example:"Вот пример:\n«She doesn't like coffee, but she drinks tea every morning.»\nОбратите внимание: после doesn't глагол без -s.",
+ai_quiz:"Мини-тест! Выберите верное:\n«She ___ to school every day.»\nA) go  B) goes  C) going\nОтветьте A, B или C.",
+ai_travel:"Полезные фразы для путешествий:\n• «Where is the check-in desk?»\n• «I have a reservation.»\n• «How much is a ticket to Samarkand?»\n• «Can you help me, please?»",
+ai_vocab:"Расширяем словарь! Тема — распорядок дня:\nget up, have breakfast, go to work, come home, go to bed.\nПроизнесите каждое слово и составьте предложение.",
+ai_correct_ok:"Исправленный вариант выше. Главное правило: с did / doesn't глагол в базовой форме (did you go, а не went).",
+ai_generic:"Хороший вопрос! Разберём по шагам:\n1) Посмотрите пример на доске.\n2) Обратите внимание на форму глагола и порядок слов.\n3) Составьте своё предложение — пришлите, я проверю.",
+ai_context:"Вот этот шаг простыми словами:\n",
+ai_exampleLbl:"Пример",practiceStart:"Отлично, практикуемся! Представьте: мы у стойки регистрации в аэропорту. Я начну:\n«Hello! Where are you flying today?»",
+prac1:"Отлично! А сколько у вас сумок?",prac2:"Прекрасно. Вот ваш посадочный талон. Ваш выход — B4. Хорошего полёта!",prac3:"У вас отлично получилось! Попробуем диалог в отеле или продолжим здесь?",
+correctPrefix:"Вот исправленное предложение:"},
+uz:{nav_home:"Bosh",nav_plan:"Reja",nav_class:"Sinf",nav_today:"Bugun",nav_test:"Test",nav_ai:"Chat",
+morning:"Xayrli tong",afternoon:"Xayrli kun",evening:"Xayrli kech",streak:"kun ketma-ket",daysLeft:"kun qoldi",dayWord:"kun",todayWord:"Bugun",
+activeGoal:"Faol maqsad",progress:"Jarayon",changeGoal:"Maqsadni almashtirish",quickClass:"Sinf",quickClassSub:"Jasur bilan dars",quickToday:"Bugungi vazifalar",doneOf:"bajarildi",
+milestones:"Oylik maqsadlar",weeklyActivity:"Haftalik faollik",minShort:"daq",month:"Oy",months12:"12 haftalik reja",
+m1t:"Asoslar",m1d:"Tovushlar, asosiy so‘zlar, Present Simple",m2t:"Muloqot",m2d:"O‘tgan, kelasi zamon, dialoglar",m3t:"Erkin nutq",m3d:"Shartlar, nutq, yakuniy test",
+planTitle:"O‘quv rejasi",planSub:"12 hafta · 3 oy",all:"Hammasi",active:"Faol",lockedF:"Yopiq",week:"Hafta",grammar:"Grammatika",topic:"Mavzu",outcome:"Natija",
+status_done:"Tayyor",status_active:"Jarayonda",status_locked:"Yopiq",
+classTitle:"Sinf",teacher:"O‘qituvchi Jasur",sceneClass:"Sinf",sceneGarden:"Bog‘",step:"Qadam",of:"/",askBtn:"Shu haqida so‘rash",prev:"Orqaga",next:"Keyingi",board:"Doska",
+todayTitle:"Bugun",planForToday:"Bugungi rejangiz",workload:"Energiya",low:"Kam kuch",normal:"Oddiy",extra:"Maksimum",unfinished:"Qolgan",completed:"Tayyor",emptyTasks:"Bu yer bo‘sh. Ajoyib ish!",tasksWord:"vazifa",
+type_vocab:"So‘zlar",type_grammar:"Grammatika",type_listen:"Tinglash",type_speak:"Gapirish",type_read:"O‘qish",type_write:"Yozish",type_review:"Takrorlash",
+task_vocab:"10 ta yangi so‘z yodlash",task_grammar:"Present Simple: 8 ta mashq",task_listen:"Audio: Aeroportda",task_speak:"Gapirish: o‘zingiz haqingizda 1 daq",task_read:"Matn o‘qish + 3 savol",task_write:"Kun haqida 5 gap yozish",task_review:"Kechagi so‘zlarni takrorlash",
+testTitle:"Testlar",dailyQuiz:"Kun testi",weeklyQuiz:"Hafta testi",dailyDesc:"Kunlik tezkor tekshiruv",weeklyDesc:"Katta nazorat testi",qCount:"Savollar",passLbl:"O‘tish bali",startBtn:"Boshlash",resumeBtn:"Davom etish",submitBtn:"Tugatish",retakeBtn:"Qayta",timeLeft:"Vaqt",questionWord:"Savol",savedAt:"Saqlandi",yourScore:"Natijangiz",passed:"O‘tdingiz!",failed:"Yana urinib ko‘ring",breakdown:"Mavzular bo‘yicha",review:"Tahlil",yourAns:"Siz",rightAns:"To‘g‘ri",lastResult:"Oxirgi natija",noResult:"Hali test yo‘q — birinchisini boshlang!",bestScore:"Eng yaxshi",
+aiTitle:"AI yordamchi",tutorMode:"O‘qituvchi",practiceMode:"Amaliyot",demoMode:"Demo rejim",liveMode:"Proksi yoniq",contextLbl:"Kontekst",typePh:"Xabar yozing…",send:"Yuborish",
+proxyLbl:"Backend proksi URL",proxyPh:"https://your-backend/api/chat",proxyNote:"Ilovada API kalit yo‘q. Proksisiz — aqlli demo javoblar.",saveBtn:"Saqlash",
+chip_explain:"Grammatikani tushuntir",chip_example:"Misol ber",chip_quiz:"Meni tekshir",chip_correct:"Gapimni tuzat",chip_talk:"Dialog amaliyoti",
+notif:"Bildirishnomalar",n1t:"Kun testi tayyor",n1b:"5 savol · taxminan 5 daqiqa",n2t:"Seriyani saqlang",n2b:"Bugun 1 vazifa bajaring",n3t:"Hafta testi yakshanba",n3b:"Haftalik nazorat nuqtasi",now:"hozir",hAgo:"soat oldin",
+profile:"Profil",level:"Daraja",goalLbl:"Maqsad",deadlineLbl:"Muddat",dailyLbl:"Kuniga",resetBtn:"Barcha ma’lumotni tozalash",resetConfirm:"Profil, vazifalar, testlar va chatlar o‘chirilsinmi?",close:"Yopish",nameLbl:"Ism",
+welcome:"Maqsad sari yo‘lingiz",welcomeSub:"Maqsad tanlang — 12 haftalik reja tuzamiz.",yourName:"Ismingiz",namePh:"masalan, Amina",chooseGoal:"Maqsadingiz",chooseLang:"Ilova tili",nextBtn:"Keyingi",backBtn:"Orqaga",
+curLevel:"Hozirgi daraja",tarLevel:"Maqsad daraja",dailyMins:"Kuniga daqiqa",summary:"Rejangiz",startBtn2:"O‘qishni boshlash",perDay:"daq/kun",weeksWord:"hafta",
+goal_travel:"Sayohat",goal_travel_d:"Saf va aeroportlar",goal_ielts:"IELTS",goal_ielts_d:"Imtihonga tayyorlov",goal_work:"Ish",goal_work_d:"Ofis va xatlar",goal_school:"Maktab",goal_school_d:"Baholar va uy ishi",goal_speak:"Gapirish",goal_speak_d:"Erkin nutq",
+explainThis:"Shuni tushuntir",classStarted:"Dars",vocabTopic:"So‘zlar",grammarTopic:"Grammatika",listeningTopic:"Tinglash",
+ai_welcome:"Salom! Men sizning AI o‘qituvchingizman. Grammatika yoki so‘zlar haqida so‘rang, yoki «Dialog amaliyoti»ni bosing — inglizcha gaplashamiz.",
+ai_present:"Present Simple — odatlar va faktlar uchun.\nShakl: I/you/we/they + fe’l · he/she/it + fe’l + s.\nMisollar: «She goes to work at 9.» · «They play football on Sundays.»\nSignal so‘zlar: always, usually, every day.\nUrinib ko‘ring: tongingiz haqida gap tuzing.",
+ai_past:"Past Simple — o‘tmishda tugagan harakatlar uchun.\nShakl: fe’l + ed yoki noto‘g‘ri shakllar (go → went, see → saw).\nMisol: «Yesterday I went to the market and bought tea.»\nSignal so‘zlar: yesterday, last week, in 2020.",
+ai_example:"Mana misol:\n«She doesn't like coffee, but she drinks tea every morning.»\nE’tibor bering: doesn't dan keyin fe’l -s siz bo‘ladi.",
+ai_quiz:"Mini-test! To‘g‘risini tanlang:\n«She ___ to school every day.»\nA) go  B) goes  C) going\nA, B yoki C deb javob bering.",
+ai_travel:"Sayohat uchun foydali iboralar:\n• «Where is the check-in desk?»\n• «I have a reservation.»\n• «How much is a ticket to Samarkand?»\n• «Can you help me, please?»",
+ai_vocab:"So‘z boyligini oshiramiz! Mavzu — kun tartibi:\nget up, have breakfast, go to work, come home, go to bed.\nHar bir so‘zni aytib, bitta gap tuzing.",
+ai_correct_ok:"Tuzatilgan variant yuqorida. Asosiy qoida: did / doesn't bilan fe’l asosiy shaklda bo‘ladi (did you go, went emas).",
+ai_generic:"Yaxshi savol! Qadam-baqadam ko‘ramiz:\n1) Doskadagi misolga qarang.\n2) Fe’l shakli va so‘z tartibiga e’tibor bering.\n3) O‘z gapingizni tuzing — yuboring, tekshiraman.",
+ai_context:"Bu qadam oddiy so‘zlar bilan:\n",
+ai_exampleLbl:"Misol",practiceStart:"Ajoyib, mashq qilamiz! Tasavvur qiling: aeroportda ro‘yxatdan o‘tish joyidamiz. Men boshlayman:\n«Hello! Where are you flying today?»",
+prac1:"Yaxshi! Nechta sumkangiz bor?",prac2:"Mukammal. Mana bort taloningiz. Darvozangiz — B4. Yaxshi parvoz!",prac3:"Ajoyib chiqdi! Mehmonxona dialogini sinaymizmi yoki shu yerda davom etamizmi?",
+correctPrefix:"Tuzatilgan gap:"}
+};
+const LOCALE={en:'en-US',ru:'ru-RU',uz:'uz-UZ'};
+
+/* ════════════════════════ Content data ════════════════════════ */
+const LEVELS=['A0','A1','A2','B1','B2','C1'];
+const GOALS=['travel','ielts','work','school','speak'];
+const CURRICULUM=[
+["Daily Routines","Present Simple","Can talk about your day"],["Family & Home","Possessives, articles","Can describe your family"],["Food & Shopping","Countable nouns, some/any","Can order food & shop"],["City & Transport","Prepositions of place","Can ask for directions"],
+["Past Stories","Past Simple","Can tell what happened"],["Plans & Future","Going to / will","Can talk about plans"],["Work & Study","Present Continuous","Can describe actions now"],["Health & Body","Should / must","Can explain a problem"],
+["Comparisons","Comparatives","Can compare things"],["Experiences","Present Perfect","Can talk about experience"],["Opinions","Conditionals (1st)","Can give opinions"],["Final Review","Mixed review","Can hold a conversation"]];
+const LESSONS={
+present:{name:"Present Simple",steps:[
+{t:"When do we use it?",b:{en:"For habits, routines and facts: things that happen regularly or are always true.",ru:"Для привычек, рутины и фактов: то, что происходит регулярно или всегда верно.",uz:"Odatlar, kundalik ishlar va faktlar uchun: muntazam yoki doim rost bo‘ladigan narsalar."},ex:"The sun rises in the east. I study English every day."},
+{t:"The form",b:{en:"I / you / we / they + verb. But he / she / it + verb + S. This -s is the most common mistake — never forget it!",ru:"I / you / we / they + глагол. Но he / she / it + глагол + S. Эта -s — самая частая ошибка, не забывайте её!",uz:"I / you / we / they + fe’l. Lekin he / she / it + fe’l + S. Bu -s eng ko‘p xato — unutmang!"},ex:"She works in a bank. He plays football."},
+{t:"Questions & negatives",b:{en:"Use do / does + base verb. After does, the -s disappears from the main verb.",ru:"Используйте do / does + базовый глагол. После does окончание -s у глагола исчезает.",uz:"Do / does + asosiy fe’l ishlatiladi. Does dan keyin fe’ldagi -s yo‘qoladi."},ex:"Does she speak English? She doesn't work on Sundays."},
+{t:"Your turn",b:{en:"Now make 3 sentences about your day: one with I, one with he/she, one negative. Send them to the AI Assistant for a check!",ru:"Теперь составьте 3 предложения о своём дне: с I, с he/she и одно отрицательное. Отправьте AI-помощнику на проверку!",uz:"Endi kuningiz haqida 3 gap tuzing: I bilan, he/she bilan va bitta inkor. Tekshirish uchun AI yordamchiga yuboring!"}}]},
+past:{name:"Past Simple",steps:[
+{t:"When do we use it?",b:{en:"For actions that started and finished in the past, at a known time.",ru:"Для действий, которые начались и закончились в прошлом, в известное время.",uz:"O‘tmishda boshlanib tugagan, vaqti ma’lum harakatlar uchun."},ex:"I visited Tashkent last year."},
+{t:"Regular verbs",b:{en:"Most verbs just add -ed: work → worked, watch → watched.",ru:"Большинство глаголов просто добавляют -ed: work → worked, watch → watched.",uz:"Ko‘p fe’llar shunchaki -ed oladi: work → worked, watch → watched."},ex:"We watched a film yesterday."},
+{t:"Irregular verbs",b:{en:"Some verbs change completely: go → went, see → saw, buy → bought. Learn them in small groups of 5.",ru:"Некоторые глаголы меняются полностью: go → went, see → saw, buy → bought. Учите группами по 5.",uz:"Ba’zi fe’llar butunlay o‘zgaradi: go → went, see → saw, buy → bought. 5 tadan guruhlab yodlang."},ex:"She went to the market and bought fruit."},
+{t:"Your turn",b:{en:"Tell a mini-story: 3 sentences about yesterday. Use went, saw or bought. The AI Assistant can check it!",ru:"Расскажите мини-историю: 3 предложения о вчерашнем дне. Используйте went, saw или bought. AI-помощник проверит!",uz:"Kichik hikoya ayting: kecha haqida 3 gap. Went, saw yoki bought ishlating. AI yordamchi tekshiradi!"}}]},
+travel:{name:"Travel Phrases",steps:[
+{t:"At the airport",b:{en:"Key phrases for check-in: show your passport, ask about your gate and baggage.",ru:"Ключевые фразы на регистрации: покажите паспорт, спросите о выходе и багаже.",uz:"Ro‘yxatdan o‘tishdagi asosiy iboralar: pasportni ko‘rsating, darvoza va yuk haqida so‘rang."},ex:"Where is the check-in desk? I have one bag."},
+{t:"At the hotel",b:{en:"Booking phrases: reservation, room key, breakfast time. Always start politely with “Excuse me…”.",ru:"Фразы для отеля: бронь, ключ от номера, время завтрака. Вежливо начинайте с «Excuse me…».",uz:"Mehmonxona iboralari: bron, xona kaliti, nonushta vaqti. Xushmuomalalik bilan «Excuse me…» deb boshlang."},ex:"I have a reservation. What time is breakfast?"},
+{t:"Asking for help",b:{en:"If you don't understand, slow the speaker down politely. It is normal and smart!",ru:"Если не поняли — вежливо попросите говорить медленнее. Это нормально и разумно!",uz:"Tushunmasangiz, sekinroq gapirishni so‘rang. Bu normal va aqlli!"},ex:"Can you speak slowly, please? Can you repeat that?"},
+{t:"Your turn",b:{en:"Practice mode in the AI Assistant runs a full airport dialogue. Try it now — tap “Practice dialogue”!",ru:"Режим практики в AI-помощнике проведёт полный диалог в аэропорту. Попробуйте — нажмите «Диалог-практика»!",uz:"AI yordamchidagi amaliyot rejimi to‘liq aeroport dialogini o‘tkazadi. Sinab ko‘ring — «Dialog amaliyoti»ni bosing!"}}]}};
+const QBANK=[
+{q:"She ___ to school every day.",o:["go","goes","going","gone"],a:1,c:"grammar",e:"He/she/it + verb + s → goes."},
+{q:"Yesterday I ___ to the park.",o:["go","goes","went","gone"],a:2,c:"grammar",e:"Past of go is went."},
+{q:"___ apple a day keeps the doctor away.",o:["A","An","The","—"],a:1,c:"grammar",e:"An before a vowel sound."},
+{q:"They ___ football now.",o:["play","plays","are playing","played"],a:2,c:"grammar",e:"Now → Present Continuous: are playing."},
+{q:"The plural of “child” is…",o:["childs","childes","children","childrens"],a:2,c:"vocab",e:"Irregular plural: children."},
+{q:"Synonym of “happy”:",o:["sad","glad","angry","tired"],a:1,c:"vocab",e:"Glad = happy."},
+{q:"Opposite of “hot”:",o:["warm","cold","big","fast"],a:1,c:"vocab",e:"Hot ↔ cold."},
+{q:"I get up ___ 7 o'clock.",o:["in","on","at","to"],a:2,c:"grammar",e:"At + clock time."},
+{q:"This book is ___ than that one.",o:["interesting","more interesting","most interesting","interestinger"],a:1,c:"grammar",e:"Long adjectives use more + adjective."},
+{q:"He doesn't ___ coffee.",o:["drinks","drank","drink","drinking"],a:2,c:"grammar",e:"After doesn't → base verb drink."},
+{q:"___ much is this ticket?",o:["How","What","Where","When"],a:0,c:"vocab",e:"How much = price."},
+{q:"Tomorrow we ___ to Samarkand.",o:["will go","goes","went yesterday","gone"],a:0,c:"grammar",e:"Future: will + verb."},
+{q:"Choose the correct sentence:",o:["She don't like tea.","She doesn't likes tea.","She doesn't like tea.","She not like tea."],a:2,c:"grammar",e:"Doesn't + base verb."},
+{q:"My mother's sister is my…",o:["cousin","aunt","niece","grandmother"],a:1,c:"vocab",e:"Mother's sister = aunt."},
+{q:"___ you help me, please?",o:["Can","Did yesterday","Goes","Has got yesterday"],a:0,c:"grammar",e:"Can you…? is a polite request."}];
+const TASKPOOL=[
+{id:'vocab',mins:10,type:'vocab'},{id:'grammar',mins:15,type:'grammar'},{id:'listen',mins:10,type:'listen'},{id:'speak',mins:10,type:'speak'},{id:'read',mins:12,type:'read'},{id:'write',mins:12,type:'write'},{id:'review',mins:8,type:'review'}];
+const WORKLOAD_N={low:3,normal:5,extra:7};
+
+/* ════════════════════════ State ════════════════════════ */
+const KEY='pathfinder_state_v4';
+const ENV_PROXY=(window.PATHFINDER_ENV.BACKEND_PROXY_URL||window.PATHFINDER_ENV.BACKEND_URL||'');
+function todayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parseKey(k){const p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+function defaultState(){return{lang:'en',theme:'dark',profile:null,page:'dashboard',workload:'normal',taskFilter:'all',planFilter:'all',tasks:[],tasksDate:'',activity:{},streakCount:0,lastDoneDate:'',completedTotal:0,scene:'classroom',lessonId:'present',lessonStep:0,aiMode:'tutor',practiceTurn:0,chat:[],proxy:ENV_PROXY||'',testConfig:{count:5,threshold:70,mode:'daily'},testSession:null,testResult:null,testHistory:[],savedAt:''}}
+let S;try{S=Object.assign(defaultState(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=defaultState()}
+if(!S.testConfig)S.testConfig={count:5,threshold:70,mode:'daily'};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function t(k){return (I18N[S.lang]&&I18N[S.lang][k])||I18N.en[k]||k}
+function goalName(g){return t('goal_'+g)}
+function fmtDate(k){return parseKey(k).toLocaleDateString(LOCALE[S.lang],{day:'numeric',month:'short'})}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+
+/* daily rollover + task generation */
+function makeTasks(){
+  const n=WORKLOAD_N[S.workload]||5;const done=S.tasks.filter(x=>x.done);
+  const items=done.slice();
+  for(const p of TASKPOOL){if(items.length>=n)break;if(!items.find(x=>x.id===p.id))items.push({id:p.id,mins:p.mins,type:p.type,done:false})}
+  return items.slice(0,Math.max(n,items.length));
+}
+function rollover(){
+  if(S.tasksDate!==todayKey()){S.tasksDate=todayKey();S.tasks=TASKPOOL.slice(0,WORKLOAD_N[S.workload]).map(p=>({id:p.id,mins:p.mins,type:p.type,done:false}));save()}
+}
+function seedActivity(){
+  const vals=[25,35,15,40,20,30];
+  for(let i=6;i>=1;i--){S.activity[todayKey(addDays(new Date(),-i))]=vals[6-i]}
+  S.streakCount=4;S.lastDoneDate=todayKey(addDays(new Date(),-1));
+}
+function daysLeft(){if(!S.profile)return 0;const d=Math.ceil((parseKey(S.profile.deadline)-parseKey(todayKey()))/86400000);return Math.max(0,d)}
+function curWeekIdx(){if(!S.profile)return 0;const d=Math.floor((parseKey(todayKey())-parseKey(S.profile.createdAt))/86400000/7);return Math.min(11,Math.max(0,d))}
+function weekStatus(i){const c=curWeekIdx();return i<c?'done':i===c?'active':'locked'}
+function todayDonePct(){if(!S.tasks.length)return 0;return Math.round(S.tasks.filter(x=>x.done).length/S.tasks.length*100)}
+function goalProgress(){const doneW=CURRICULUM.filter((_,i)=>weekStatus(i)==='done').length;return Math.min(100,Math.round(((doneW+(weekStatus(curWeekIdx())==='active'?todayDonePct()/100:0))/12)*100))}
+function contextStr(){const L=LESSONS[S.lessonId];const st=L.steps[S.lessonStep];const nx=S.tasks.find(x=>!x.done);return L.name+' · '+t('step')+' '+(S.lessonStep+1)+(nx?' · '+t('nav_today')+': '+t('task_'+nx.id):'')}
+
+/* ════════════════════════ Chrome (header/nav/theme) ════════════════════════ */
+function applyTheme(){document.documentElement.classList.toggle('dark',S.theme==='dark');document.getElementById('themeIcon').innerHTML=S.theme==='dark'
+?'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'
+:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'}
+function toggleTheme(){S.theme=S.theme==='dark'?'light':'dark';save();applyTheme()}
+function syncLangBtns(){document.querySelectorAll('#langSwitch .langbtn,.ob-lang').forEach(b=>b.classList.toggle('on',b.dataset.lang===S.lang));document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n))}
+function setLang(l){S.lang=l;save();syncLangBtns();renderAll();if(obOpen)renderOb()}
+function togglePanel(id){const p=document.getElementById(id);const was=p.classList.contains('hidden');document.querySelectorAll('#notifPanel').forEach(x=>x.classList.add('hidden'));if(was){renderNotifs();p.classList.remove('hidden')}}
+document.addEventListener('click',e=>{const p=document.getElementById('notifPanel');if(p&&!p.classList.contains('hidden')&&!e.target.closest('#notifPanel')&&!e.target.closest('[onclick*="notifPanel"]'))p.classList.add('hidden')});
+function renderNotifs(){document.getElementById('notifPanel').innerHTML='<div class="font-extrabold text-sm mb-2">'+t('notif')+'</div>'+[
+['🔔',t('n1t'),t('n1b'),t('now')],['🔥',t('n2t'),t('n2b'),'2 '+t('hAgo')],['🏁',t('n3t'),t('n3b'),'5 '+t('hAgo')]].map(n=>'<div class="flex gap-2.5 py-2 border-t border-slate-100 dark:border-[#1d2c49]"><div class="text-base">'+n[0]+'</div><div class="min-w-0"><div class="text-[13px] font-bold leading-tight">'+n[1]+'</div><div class="text-[12px] muted truncate">'+n[2]+'</div><div class="text-[10px] muted">'+n[3]+'</div></div></div>').join('')}
+function syncAvatar(){const b=document.getElementById('avatarBtn');b.textContent=S.profile?S.profile.name.trim().charAt(0).toUpperCase():'?'}
+
+/* ════════════════════════ Navigation ════════════════════════ */
+function goPage(p){S.page=p;save();['dashboard','plan','class','today','test','ai'].forEach(x=>document.getElementById('page-'+x).classList.toggle('hidden',x!==p));document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===p));window.scrollTo({top:0});renderAll()}
+function renderAll(){syncLangBtns();syncAvatar();renderDashboard();renderPlan();renderClass();renderToday();renderTest();renderAI()}
+
+/* ════════════════════════ Dashboard ════════════════════════ */
+function renderDashboard(){
+  const el=document.getElementById('page-dashboard');if(!S.profile){el.innerHTML='';return}
+  const h=new Date().getHours();const greet=h<12?t('morning'):h<18?t('afternoon'):t('evening');
+  const prog=goalProgress();const done=S.tasks.filter(x=>x.done).length;
+  // week chart (real current week Mon–Sun)
+  const now=new Date();const mon=addDays(now,-((now.getDay()+6)%7));
+  let bars='',max=Math.max(S.profile.daily*1.5,30);
+  for(let i=0;i<7;i++){const d=addDays(mon,i);const v=S.activity[todayKey(d)]||0;const isT=todayKey(d)===todayKey();
+    bars+='<div class="flex-1 flex flex-col items-center gap-1.5"><div class="text-[10px] font-bold '+(isT?'text-cyan-500':'muted')+'">'+v+'</div><div class="w-full flex items-end justify-center" style="height:74px"><div class="bar w-[70%] max-w-[26px]" style="height:'+Math.max(6,Math.round(v/max*100))+'%"></div></div><div class="text-[10px] font-bold '+(isT?'text-cyan-500':'muted')+'">'+d.toLocaleDateString(LOCALE[S.lang],{weekday:'short'}).slice(0,3)+'</div></div>'}
+  const cw=curWeekIdx();
+  const mile=[0,1,2].map(m=>{const st=cw>= (m+1)*4?'done':cw>=m*4?'active':'locked';const mp=st==='done'?100:st==='active'?Math.round(((cw-m*4)/4)*100+(100/4)*(todayDonePct()/100)):0;
+    return '<div class="flex items-center gap-3 py-3 border-t border-slate-100 dark:border-[#1d2c49] first:border-0"><div class="w-9 h-9 rounded-xl grid place-items-center text-sm flex-none '+(st==='done'?'bg-emerald-500/15 text-emerald-500':st==='active'?'bg-indigo-500/15 text-indigo-400':'bg-slate-500/10 muted')+'">'+(st==='done'?'✓':st==='active'?'▶':'🔒')+'</div><div class="flex-1 min-w-0"><div class="text-[13px] font-bold truncate">'+t('month')+' '+(m+1)+' · '+t('m'+(m+1)+'t')+'</div><div class="text-[11px] muted truncate">'+t('m'+(m+1)+'d')+'</div><div class="bar-wrap mt-1.5" style="height:6px"><div class="bar-fill" style="width:'+mp+'%"></div></div></div><span class="badge '+(st==='done'?'bg-emerald-500/15 text-emerald-500':st==='active'?'bg-indigo-500/15 text-indigo-400':'bg-slate-500/10 muted')+'">'+t('status_'+st)+'</span></div>'}).join('');
+  el.innerHTML='<div class="fade">'
+  +'<div class="flex items-end justify-between gap-2"><div class="min-w-0"><div class="text-[22px] font-black leading-tight truncate">'+greet+', '+esc(S.profile.name.split(' ')[0])+' 👋</div><div class="text-[12px] muted capitalize">'+new Date().toLocaleDateString(LOCALE[S.lang],{weekday:'long',day:'numeric',month:'long'})+'</div></div>'
+  +'<div class="card2 px-3 py-2 text-center flex-none"><div class="text-[17px] font-black text-orange-500 leading-none">🔥 '+S.streakCount+'</div><div class="text-[9.5px] muted font-bold mt-0.5">'+t('streak')+'</div></div></div>'
+  // goal card
+  +'<div class="card p-4 mt-4" style="background-image:linear-gradient(135deg,rgba(99,102,241,.14),rgba(6,182,212,.08))"><div class="flex items-center justify-between gap-2"><span class="badge bg-indigo-500/15 text-indigo-500 dark:text-indigo-300">'+t('activeGoal')+'</span><button class="text-[11px] font-bold text-indigo-500" onclick="changeGoal()">'+t('changeGoal')+' →</button></div>'
+  +'<div class="text-[19px] font-black mt-2">'+goalName(S.profile.goal)+' · '+S.profile.cur+' → '+S.profile.tar+'</div>'
+  +'<div class="flex justify-between text-[11px] font-bold muted mt-2"><span>'+t('progress')+'</span><span>'+prog+'%</span></div><div class="bar-wrap mt-1"><div class="bar-fill" style="width:'+prog+'%"></div></div>'
+  +'<div class="flex gap-2 mt-3"><div class="card2 flex-1 px-3 py-2 text-center"><div class="font-black text-[15px]">'+daysLeft()+'</div><div class="text-[9.5px] muted font-bold">'+t('daysLeft')+'</div></div><div class="card2 flex-1 px-3 py-2 text-center"><div class="font-black text-[15px]">'+S.profile.daily+' '+t('minShort')+'</div><div class="text-[9.5px] muted font-bold">'+t('dailyLbl')+'</div></div><div class="card2 flex-1 px-3 py-2 text-center"><div class="font-black text-[15px]">'+fmtDate(S.profile.deadline)+'</div><div class="text-[9.5px] muted font-bold">'+t('deadlineLbl')+'</div></div></div></div>'
+  // quick entries
+  +'<div class="grid grid-cols-2 gap-3 mt-3"><button class="card p-3.5 text-left" onclick="goPage(\'class\')"><img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&q=80" class="w-10 h-10 rounded-full object-cover mb-2" alt=""><div class="font-extrabold text-[14px]">'+t('quickClass')+'</div><div class="text-[11px] muted truncate">'+t('quickClassSub')+'</div><div class="text-[11px] font-bold text-indigo-500 mt-1">'+LESSONS[S.lessonId].name+' →</div></button>'
+  +'<button class="card p-3.5 text-left" onclick="goPage(\'today\')"><div class="text-[22px] mb-1">✅</div><div class="font-extrabold text-[14px]">'+t('quickToday')+'</div><div class="text-[11px] muted">'+done+'/'+S.tasks.length+' · '+todayDonePct()+'% '+t('doneOf')+'</div><div class="bar-wrap mt-2" style="height:6px"><div class="bar-fill" style="width:'+todayDonePct()+'%"></div></div></button></div>'
+  +'<div class="card p-4 mt-3"><div class="font-extrabold text-[14px] mb-1">'+t('milestones')+'</div>'+mile+'</div>'
+  +'<div class="card p-4 mt-3"><div class="flex justify-between items-center"><div class="font-extrabold text-[14px]">'+t('weeklyActivity')+'</div><span class="badge bg-cyan-500/15 text-cyan-600 dark:text-cyan-300">'+t('minShort')+'</span></div><div class="flex gap-1.5 mt-3 items-end">'+bars+'</div></div>'
+  +'</div>';
+}
+
+/* ════════════════════════ Plan ════════════════════════ */
+function setPlanFilter(f){S.planFilter=f;save();renderPlan()}
+function renderPlan(){
+  const el=document.getElementById('page-plan');if(!S.profile){el.innerHTML='';return}
+  const filters=[['all',t('all')],['active',t('active')],['done',t('status_done')],['locked',t('lockedF')]];
+  let html='<div class="fade"><div class="text-[20px] font-black">'+t('planTitle')+'</div><div class="text-[12px] muted">'+t('planSub')+' · '+goalName(S.profile.goal)+' '+S.profile.cur+' → '+S.profile.tar+'</div>'
+  +'<div class="flex gap-2 mt-3 overflow-x-auto no-sb pb-1">'+filters.map(f=>'<button class="chip '+(S.planFilter===f[0]?'on':'')+'" onclick="setPlanFilter(\''+f[0]+'\')">'+f[1]+'</button>').join('')+'</div>';
+  for(let m=0;m<3;m++){
+    let cards='';
+    for(let w=m*4;w<m*4+4;w++){const st=weekStatus(w);if(S.planFilter!=='all'&&S.planFilter!==st)continue;const c=CURRICULUM[w];
+      cards+='<div class="card p-3.5 '+(st==='locked'?'opacity-60':'')+'"><div class="flex items-center justify-between gap-2"><span class="text-[11px] font-black muted">'+t('week')+' '+(w+1)+'</span><span class="badge '+(st==='done'?'bg-emerald-500/15 text-emerald-500':st==='active'?'bg-indigo-500 text-white':'bg-slate-500/10 muted')+'">'+t('status_'+st)+'</span></div><div class="font-extrabold text-[14px] mt-1.5 leading-snug">'+c[0]+'</div><div class="text-[11.5px] muted mt-1"><b>'+t('grammar')+':</b> '+c[1]+'</div><div class="text-[11.5px] muted"><b>'+t('outcome')+':</b> '+c[2]+'</div>'+(st==='active'?'<button class="btn w-full mt-2.5 !py-2 !text-[12px]" onclick="goPage(\'class\')">'+t('nextBtn')+' →</button>':'')+'</div>'}
+    if(cards)html+='<div class="mt-4"><div class="flex items-center gap-2"><span class="badge bg-indigo-500/15 text-indigo-500 dark:text-indigo-300">'+t('month')+' '+(m+1)+'</span><span class="font-extrabold text-[13px]">'+t('m'+(m+1)+'t')+'</span></div><div class="grid sm:grid-cols-2 gap-2.5 mt-2.5">'+cards+'</div></div>';
+  }
+  el.innerHTML=html+'</div>';
+}
+
+/* ════════════════════════ Classroom ════════════════════════ */
+function setScene(s){S.scene=s;save();renderClass()}
+function setLesson(id){S.lessonId=id;S.lessonStep=0;save();renderClass()}
+function stepGo(d){const n=LESSONS[S.lessonId].steps.length;S.lessonStep=Math.min(n-1,Math.max(0,S.lessonStep+d));save();renderClass()}
+function renderClass(){
+  const el=document.getElementById('page-class');if(!S.profile){el.innerHTML='';return}
+  const L=LESSONS[S.lessonId];const st=L.steps[S.lessonStep];
+  const bg=S.scene==='classroom'?'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=900&q=80':'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=900&q=80';
+  el.innerHTML='<div class="fade"><div class="flex items-center justify-between gap-2"><div><div class="text-[20px] font-black">'+t('classTitle')+'</div><div class="text-[12px] muted">'+t('teacher')+'</div></div>'
+  +'<div class="flex rounded-xl border border-slate-300 dark:border-[#2a3d63] p-0.5 flex-none"><button class="chip !border-0 '+(S.scene==='classroom'?'on':'')+'" onclick="setScene(\'classroom\')">🏫 '+t('sceneClass')+'</button><button class="chip !border-0 '+(S.scene==='garden'?'on':'')+'" onclick="setScene(\'garden\')">🌿 '+t('sceneGarden')+'</button></div></div>'
+  +'<div class="sceneimg mt-3" style="background-image:url(\''+bg+'\')"><div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(4,10,24,.05),rgba(4,10,24,.55))"></div><div class="absolute bottom-3 left-3 right-3 flex items-end gap-3"><img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&q=80" class="w-14 h-14 rounded-2xl object-cover border-2 border-white/70" alt="Jasur"><div class="text-white min-w-0"><div class="font-black text-[15px] drop-shadow">'+t('teacher')+'</div><div class="text-[11px] opacity-90 truncate">'+t('board')+': '+L.name+'</div></div></div></div>'
+  +'<div class="flex gap-2 mt-3 overflow-x-auto no-sb pb-1">'+Object.keys(LESSONS).map(k=>'<button class="chip '+(S.lessonId===k?'on':'')+'" onclick="setLesson(\''+k+'\')">'+LESSONS[k].name+'</button>').join('')+'</div>'
+  +'<div class="card p-4 mt-2"><div class="flex items-center justify-between"><span class="badge bg-indigo-500/15 text-indigo-500 dark:text-indigo-300">'+t('step')+' '+(S.lessonStep+1)+' '+t('of')+' '+L.steps.length+'</span><div class="flex gap-1">'+L.steps.map((_,i)=>'<span class="w-2 h-2 rounded-full '+(i<=S.lessonStep?'bg-indigo-500':'bg-slate-300 dark:bg-[#2a3d63]')+'"></span>').join('')+'</div></div>'
+  +'<div class="font-black text-[17px] mt-3">'+st.t+'</div><p class="text-[13.5px] leading-relaxed mt-1.5 muted" style="color:inherit;opacity:.85">'+st.b[S.lang]+'</p>'
+  +'<div class="card2 p-3 mt-3 text-[13px]"><span class="font-bold text-indigo-500">'+t('ai_exampleLbl')+':</span> <i>“'+st.ex+'”</i></div>'
+  +'<div class="flex gap-2 mt-4"><button class="btn-ghost flex-1" onclick="stepGo(-1)" '+(S.lessonStep===0?'disabled style="opacity:.4"':'')+'>← '+t('prev')+'</button>'
+  +(S.lessonStep<L.steps.length-1?'<button class="btn flex-1" onclick="stepGo(1)">'+t('next')+' →</button>':'<button class="btn flex-1" onclick="askAbout()">'+t('askBtn')+'</button>')+'</div>'
+  +(S.lessonStep<L.steps.length-1?'<button class="w-full text-center text-[12px] font-bold text-indigo-500 mt-3" onclick="askAbout()">💬 '+t('askBtn')+'</button>':'')
+  +'</div></div>';
+}
+function askAbout(){goPage('ai');sendMessage(t('explainThis')+': '+LESSONS[S.lessonId].name+' — '+LESSONS[S.lessonId].steps[S.lessonStep].t,'context')}
+
+/* ════════════════════════ Today ════════════════════════ */
+function setTaskFilter(f){S.taskFilter=f;save();renderToday();renderDashboard()}
+function setWorkload(w){S.workload=w;S.tasks=makeTasks();save();renderToday();renderDashboard()}
+function toggleTask(id){
+  const tk=S.tasks.find(x=>x.id===id);if(!tk)return;tk.done=!tk.done;
+  const k=todayKey();
+  if(tk.done){S.activity[k]=(S.activity[k]||0)+tk.mins;S.completedTotal++;
+    if(S.lastDoneDate!==k){const y=todayKey(addDays(new Date(),-1));S.streakCount=(S.lastDoneDate===y)?S.streakCount+1:1;S.lastDoneDate=k}
+  }else{S.activity[k]=Math.max(0,(S.activity[k]||0)-tk.mins);S.completedTotal=Math.max(0,S.completedTotal-1)}
+  save();renderToday();renderDashboard();
+}
+function renderToday(){
+  const el=document.getElementById('page-today');if(!S.profile){el.innerHTML='';return}
+  const list=S.tasks.filter(x=>S.taskFilter==='all'?true:S.taskFilter==='done'?x.done:!x.done);
+  const rows=list.length?list.map(x=>'<label class="taskrow card !rounded-2xl cursor-pointer"><input type="checkbox" class="cb" '+(x.done?'checked':'')+' onchange="toggleTask(\''+x.id+'\')"><div class="flex-1 min-w-0"><div class="text-[13.5px] font-bold leading-snug '+(x.done?'line-through opacity-50':'')+'">'+t('task_'+x.id)+'</div><div class="text-[11px] muted">'+t('type_'+x.type)+' · '+x.mins+' '+t('minShort')+'</div></div><span class="badge '+(x.done?'bg-emerald-500/15 text-emerald-500':'bg-amber-500/15 text-amber-600 dark:text-amber-300')+'">'+(x.done?t('status_done'):t('status_active'))+'</span></label>').join('')
+  :'<div class="card p-5 text-center muted text-[13px]">'+t('emptyTasks')+'</div>';
+  el.innerHTML='<div class="fade"><div class="text-[20px] font-black">'+t('todayTitle')+'</div><div class="text-[12px] muted">'+t('planForToday')+' · '+new Date().toLocaleDateString(LOCALE[S.lang],{day:'numeric',month:'long'})+'</div>'
+  +'<div class="card p-4 mt-3"><div class="flex justify-between text-[12px] font-bold"><span>'+todayDonePct()+'% '+t('doneOf')+'</span><span class="muted">'+S.tasks.filter(x=>x.done).length+'/'+S.tasks.length+' '+t('tasksWord')+'</span></div><div class="bar-wrap mt-2"><div class="bar-fill" style="width:'+todayDonePct()+'%"></div></div>'
+  +'<div class="text-[11px] font-bold muted mt-4 mb-1.5">'+t('workload')+'</div><div class="grid grid-cols-3 gap-1.5">'+[['low',t('low')],['normal',t('normal')],['extra',t('extra')]].map(w=>'<button class="chip text-center '+(S.workload===w[0]?'on':'')+'" onclick="setWorkload(\''+w[0]+'\')">'+w[1]+'</button>').join('')+'</div></div>'
+  +'<div class="flex gap-2 mt-3 overflow-x-auto no-sb pb-1">'+[['all',t('all')],['unfinished',t('unfinished')],['done',t('completed')]].map(f=>'<button class="chip '+(S.taskFilter===f[0]?'on':'')+'" onclick="setTaskFilter(\''+f[0]+'\')">'+f[1]+'</button>').join('')+'</div>'
+  +'<div class="flex flex-col gap-2 mt-1.5">'+rows+'</div></div>';
+}
+
+/* ════════════════════════ Test ════════════════════════ */
+let timerInt=null;
+function fmtTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function startTest(){
+  const c=S.testConfig;const qs=QBANK.slice(0,c.count);
+  S.testSession={mode:c.mode,count:c.count,threshold:c.threshold,idx:0,answers:{},endsAt:Date.now()+qs.length*60*1000,qids:qs.map((_,i)=>i)};
+  S.testResult=null;save();renderTest();
+}
+function pickAns(i){const s=S.testSession;if(!s)return;s.answers[s.idx]=i;S.savedAt=new Date().toLocaleTimeString(LOCALE[S.lang],{hour:'2-digit',minute:'2-digit'});save();renderTest()}
+function qGo(d){const s=S.testSession;s.idx=Math.min(s.count-1,Math.max(0,s.idx+d));save();renderTest()}
+function submitTest(){
+  const s=S.testSession;if(!s)return;clearInterval(timerInt);
+  let score=0;const cat={};
+  s.qids.forEach((qi,pi)=>{const q=QBANK[qi];cat[q.c]=cat[q.c]||{ok:0,tot:0};cat[q.c].tot++;if(s.answers[pi]===q.a){score++;cat[q.c].ok++}});
+  const pct=Math.round(score/s.count*100);
+  S.testResult={date:todayKey(),mode:s.mode,score,total:s.count,pct,pass:pct>=s.threshold,threshold:s.threshold,answers:{...s.answers},qids:s.qids,cat};
+  S.testHistory.push({date:todayKey(),mode:s.mode,pct});S.testSession=null;save();renderTest();renderDashboard();
+}
+function renderTest(){
+  const el=document.getElementById('page-test');if(!S.profile){el.innerHTML='';return}
+  clearInterval(timerInt);
+  const c=S.testConfig;let html='<div class="fade"><div class="text-[20px] font-black">'+t('testTitle')+'</div>';
+  if(S.testSession){
+    const s=S.testSession;const q=QBANK[s.qids[s.idx]];
+    html+='<div class="card p-4 mt-3"><div class="flex items-center justify-between gap-2"><span class="badge bg-indigo-500/15 text-indigo-500 dark:text-indigo-300">'+(s.mode==='daily'?t('dailyQuiz'):t('weeklyQuiz'))+'</span><span class="badge bg-rose-500/15 text-rose-500" id="timerEl">⏱ '+fmtTime(Math.max(0,Math.round((s.endsAt-Date.now())/1000)))+'</span></div>'
+    +'<div class="flex justify-between text-[11px] font-bold muted mt-3"><span>'+t('questionWord')+' '+(s.idx+1)+' '+t('of')+' '+s.count+'</span><span>'+t('savedAt')+': '+ (S.savedAt||'—')+'</span></div><div class="bar-wrap mt-1.5" style="height:6px"><div class="bar-fill" style="width:'+Math.round((s.idx+1)/s.count*100)+'%"></div></div>'
+    +'<div class="font-extrabold text-[16px] mt-4 leading-snug">'+q.q+'</div><div class="flex flex-col gap-2 mt-3">'
+    +q.o.map((o,i)=>'<button class="qopt '+(s.answers[s.idx]===i?'sel':'')+'" onclick="pickAns('+i+')">'+String.fromCharCode(65+i)+'. '+o+'</button>').join('')+'</div>'
+    +'<div class="flex gap-2 mt-4"><button class="btn-ghost flex-1" onclick="qGo(-1)">← '+t('prev')+'</button>'+(s.idx<s.count-1?'<button class="btn flex-1" onclick="qGo(1)">'+t('next')+' →</button>':'<button class="btn flex-1" onclick="submitTest()">'+t('submitBtn')+' ✓</button>')+'</div></div></div>';
+    el.innerHTML=html;
+    timerInt=setInterval(()=>{const te=document.getElementById('timerEl');const left=Math.round((s.endsAt-Date.now())/1000);if(te)te.textContent='⏱ '+fmtTime(Math.max(0,left));if(left<=0)submitTest()},1000);
+    return;
+  }
+  if(S.testResult){
+    const r=S.testResult;
+    html+='<div class="card p-5 mt-3 text-center"><div class="text-[38px]">'+(r.pass?'🎉':'💪')+'</div><div class="text-[13px] muted font-bold">'+t('yourScore')+'</div><div class="text-[34px] font-black">'+r.pct+'%</div><div class="text-[13px] muted">'+r.score+'/'+r.total+' · '+t('passLbl')+': '+r.threshold+'%</div><span class="badge mt-2 inline-block '+(r.pass?'bg-emerald-500/15 text-emerald-500':'bg-rose-500/15 text-rose-500')+'">'+(r.pass?t('passed'):t('failed'))+'</span>'
+    +'<div class="text-left mt-4"><div class="font-extrabold text-[13px] mb-1.5">'+t('breakdown')+'</div>'+Object.keys(r.cat).map(k=>'<div class="flex justify-between text-[12.5px] py-1.5 border-t border-slate-100 dark:border-[#1d2c49]"><span>'+t(k==='vocab'?'vocabTopic':k==='listening'?'listeningTopic':'grammarTopic')+'</span><b>'+r.cat[k].ok+'/'+r.cat[k].tot+'</b></div>').join('')+'</div>'
+    +'<div class="text-left mt-3"><div class="font-extrabold text-[13px] mb-1.5">'+t('review')+'</div>'+r.qids.map((qi,pi)=>{const q=QBANK[qi];const ok=r.answers[pi]===q.a;return '<div class="card2 p-3 mt-2 text-[12.5px]"><div class="font-bold">'+(ok?'✅':'❌')+' '+q.q+'</div><div class="muted mt-1">'+t('yourAns')+': '+(r.answers[pi]!=null?q.o[r.answers[pi]]:'—')+' · '+t('rightAns')+': <b>'+q.o[q.a]+'</b></div><div class="muted">'+q.e+'</div></div>'}).join('')+'</div>'
+    +'<button class="btn w-full mt-4" onclick="retake()">'+t('retakeBtn')+'</button></div></div>';
+    el.innerHTML=html;return;
+  }
+  const best=S.testHistory.length?Math.max(...S.testHistory.map(x=>x.pct)):null;
+  const last=S.testHistory[S.testHistory.length-1];
+  html+='<div class="grid grid-cols-2 gap-3 mt-3">'
+  +[['daily','⚡',t('dailyQuiz'),t('dailyDesc')],['weekly','🏁',t('weeklyQuiz'),t('weeklyDesc')]].map(m=>'<button class="selcard '+(c.mode===m[0]?'on':'')+'" onclick="setTestMode(\''+m[0]+'\')"><div class="text-[20px]">'+m[1]+'</div><div class="font-extrabold text-[13.5px] mt-1">'+m[2]+'</div><div class="text-[11px] muted leading-snug">'+m[3]+'</div></button>').join('')+'</div>'
+  +'<div class="card p-4 mt-3"><div class="text-[12px] font-bold muted">'+t('qCount')+'</div><div class="flex gap-2 mt-2">'+[5,10,15].map(n=>'<button class="chip flex-1 text-center '+(c.count===n?'on':'')+'" onclick="setTestCount('+n+')">'+n+'</button>').join('')+'</div>'
+  +'<div class="flex justify-between text-[12px] font-bold muted mt-4"><span>'+t('passLbl')+'</span><span>'+c.threshold+'%</span></div><input type="range" min="50" max="90" step="5" value="'+c.threshold+'" class="w-full mt-1" oninput="setThreshold(this.value)">'
+  +'<button class="btn w-full mt-4" onclick="startTest()">'+t('startBtn')+' →</button>'
+  +(last?'<div class="card2 p-3 mt-3 flex justify-between text-[12.5px]"><span>'+t('lastResult')+': <b>'+last.pct+'%</b> · '+fmtDate(last.date)+'</span><span>'+t('bestScore')+': <b>'+best+'%</b></span></div>':'<div class="text-[12px] muted text-center mt-3">'+t('noResult')+'</div>')
+  +'</div></div>';
+  el.innerHTML=html;
+}
+function setTestMode(m){S.testConfig.mode=m;if(m==='weekly'&&S.testConfig.count<10)S.testConfig.count=10;save();renderTest()}
+function setTestCount(n){S.testConfig.count=n;save();renderTest()}
+function setThreshold(v){S.testConfig.threshold=+v;save();const lbl=document.querySelector('#page-test input[type=range]');renderTest()}
+function retake(){S.testResult=null;save();renderTest()}
+
+/* ════════════════════════ AI Assistant ════════════════════════ */
+function setAiMode(m){S.aiMode=m;save();renderAI()}
+function saveProxy(){const v=document.getElementById('proxyInput').value.trim();S.proxy=v;save();renderAI()}
+function corrections(s){
+  let out=s.trim();
+  out=out.replace(/\bi go yesterday\b/gi,'I went yesterday').replace(/\bi goes\b/gi,'I go').replace(/\bshe go\b/gi,'she goes').replace(/\bhe go\b/gi,'he goes').replace(/\bdid you went\b/gi,'did you go').replace(/\bdon't likes\b/gi,"doesn't like").replace(/\byesterday i\b/gi,'Yesterday I');
+  return out.charAt(0).toUpperCase()+out.slice(1)+( /[.!?]$/.test(out)?'':'.');
+}
+function localReply(raw,code){
+  const low=(raw||'').toLowerCase();
+  if(S.aiMode==='practice'){
+    const seq=[t('prac1'),t('prac2'),t('prac3'),t('prac1')];
+    const r=seq[S.practiceTurn%seq.length];S.practiceTurn++;return r;
+  }
+  if(code==='context'){const st=LESSONS[S.lessonId].steps[S.lessonStep];return t('ai_context')+st.b[S.lang]+'\n'+t('ai_exampleLbl')+': “'+st.ex+'”'}
+  if(code==='quiz'||low.includes('quiz')||low.includes('тест')||low.includes('tekshir'))return t('ai_quiz');
+  if(code==='example'||low.includes('example')||low.includes('пример')||low.includes('misol'))return t('ai_example');
+  if(code==='present'||low.includes('present'))return t('ai_present');
+  if(code==='past'||low.includes('past'))return t('ai_past');
+  if(low.includes('travel')||low.includes('airport')||low.includes('аэропор')||low.includes('aeroport'))return t('ai_travel');
+  if(low.includes('vocab')||low.includes('word')||low.includes('слов')||low.includes("so‘z")||low.includes('soz'))return t('ai_vocab');
+  if(code==='correct'||low.includes('correct')||low.includes('исправ')||low.includes('tuzat')){
+    let sent=raw.split(':').slice(1).join(':').trim()||raw.replace(/^(correct|исправь предложение|gapimni tuzat)/i,'').trim();
+    if(!sent||sent.length<3)return t('ai_generic');
+    return t('correctPrefix')+'\n“'+corrections(sent)+'”\n'+t('ai_correct_ok');
+  }
+  if(code==='explain')return t('ai_present');
+  return t('ai_generic')+'\n\n'+t('ai_context')+LESSONS[S.lessonId].steps[S.lessonStep].b[S.lang];
+}
+async function fetchProxyReply(text){
+  const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),9000);
+  try{
+    const r=await fetch(S.proxy,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,body:JSON.stringify({message:text,mode:S.aiMode,context:contextStr(),lang:S.lang,history:S.chat.slice(-8)})});
+    clearTimeout(to);const d=await r.json();
+    return d.reply||d.response||d.message||(d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content)||null;
+  }catch(e){clearTimeout(to);return null}
+}
+async function sendMessage(text,code){
+  text=(text||'').trim();if(!text)return;
+  if(S.aiMode==='practice'&&code==='practice'&&S.practiceTurn===0){S.chat.push({r:'me',x:text});S.chat.push({r:'ai',x:t('practiceStart')});S.practiceTurn=1;save();renderAI();scrollChat();return}
+  S.chat.push({r:'me',x:text});save();renderAI();scrollChat();
+  const box=document.getElementById('chatBox');if(box)box.insertAdjacentHTML('beforeend','<div class="flex" id="typing"><div class="msg ai flex gap-1 items-center"><span class="dotty"></span><span class="dotty"></span><span class="dotty"></span></div></div>');scrollChat();
+  let reply=null;
+  if(S.proxy)reply=await fetchProxyReply(text);
+  if(!reply){await new Promise(r=>setTimeout(r,550));reply=localReply(text,code)}
+  S.chat.push({r:'ai',x:reply});save();renderAI();scrollChat();
+}
+function scrollChat(){const b=document.getElementById('chatBox');if(b)b.scrollTop=b.scrollHeight}
+function sendChip(code){
+  if(code==='practice'){setAiMode('practice');sendMessage(t('chip_talk'),'practice');return}
+  const map={explain:t('chip_explain'),example:t('chip_example'),quiz:t('chip_quiz'),correct:t('chip_correct')+': I go yesterday'};
+  sendMessage(map[code]||t('chip_explain'),code);
+}
+function submitChat(e){e.preventDefault();const i=document.getElementById('chatInput');const v=i.value;i.value='';sendMessage(v)}
+function renderAI(){
+  const el=document.getElementById('page-ai');if(!S.profile){el.innerHTML='';return}
+  if(!S.chat.length){S.chat=[{r:'ai',x:t('ai_welcome')}];save()}
+  const chips=[['explain','chip_explain'],['example','chip_example'],['quiz','chip_quiz'],['correct','chip_correct'],['practice','chip_talk']];
+  el.innerHTML='<div class="fade"><div class="flex items-center justify-between gap-2"><div><div class="text-[20px] font-black">'+t('aiTitle')+'</div><div class="text-[11px] muted truncate max-w-[210px]">'+t('contextLbl')+': '+contextStr()+'</div></div>'
+  +'<span class="badge flex-none '+(S.proxy?'bg-emerald-500/15 text-emerald-500':'bg-amber-500/15 text-amber-600 dark:text-amber-300')+'">'+(S.proxy?t('liveMode'):t('demoMode'))+'</span></div>'
+  +'<div class="flex rounded-xl border border-slate-300 dark:border-[#2a3d63] p-0.5 mt-3"><button class="chip flex-1 text-center !border-0 '+(S.aiMode==='tutor'?'on':'')+'" onclick="setAiMode(\'tutor\')">🎓 '+t('tutorMode')+'</button><button class="chip flex-1 text-center !border-0 '+(S.aiMode==='practice'?'on':'')+'" onclick="setAiMode(\'practice\')">💬 '+t('practiceMode')+'</button></div>'
+  +'<div class="flex gap-2 mt-3 overflow-x-auto no-sb pb-1">'+chips.map(c=>'<button class="chip" onclick="sendChip(\''+c[0]+'\')">'+t(c[1])+'</button>').join('')+'</div>'
+  +'<div id="chatBox" class="flex flex-col gap-2 mt-2 overflow-y-auto no-sb" style="height:42vh;min-height:260px">'+S.chat.map(m=>'<div class="flex '+(m.r==='me'?'justify-end':'')+'"><div class="msg '+m.r+'">'+esc(m.x)+'</div></div>').join('')+'</div>'
+  +'<form class="flex gap-2 mt-3" onsubmit="submitChat(event)"><input id="chatInput" class="input flex-1" placeholder="'+t('typePh')+'" autocomplete="off"><button class="btn !px-4 flex-none" type="submit">'+t('send')+'</button></form>'
+  +'<details class="card p-3.5 mt-3"><summary class="text-[12px] font-bold cursor-pointer muted">'+t('proxyLbl')+'</summary><div class="flex gap-2 mt-2.5"><input id="proxyInput" class="input flex-1 !py-2 !text-[12px]" placeholder="'+t('proxyPh')+'" value="'+esc(S.proxy)+'"><button class="btn !py-2 !px-3 !text-[12px] flex-none" onclick="saveProxy()">'+t('saveBtn')+'</button></div><div class="text-[11px] muted mt-2 leading-snug">'+t('proxyNote')+' <span class="opacity-70">window.PATHFINDER_ENV.BACKEND_PROXY_URL</span></div></details>'
+  +'</div>';
+  scrollChat();
+}
+
+/* ════════════════════════ Profile sheet ════════════════════════ */
+function openProfile(){
+  if(!S.profile)return;
+  document.getElementById('profileBody').innerHTML='<div class="flex items-center gap-3"><div class="w-12 h-12 rounded-2xl grid place-items-center text-white font-black text-lg flex-none" style="background:linear-gradient(135deg,#f59e0b,#ec4899)">'+esc(S.profile.name.charAt(0).toUpperCase())+'</div><div class="min-w-0"><div class="font-black text-[16px] truncate">'+esc(S.profile.name)+'</div><div class="text-[11px] muted">'+t('profile')+' · '+fmtDate(S.profile.createdAt)+' → '+fmtDate(S.profile.deadline)+'</div></div></div>'
+  +'<div class="grid grid-cols-3 gap-2 mt-4 text-center"><div class="card2 p-2.5"><div class="font-black text-[13px]">'+S.profile.cur+'→'+S.profile.tar+'</div><div class="text-[9.5px] muted font-bold">'+t('level')+'</div></div><div class="card2 p-2.5"><div class="font-black text-[13px] truncate">'+goalName(S.profile.goal)+'</div><div class="text-[9.5px] muted font-bold">'+t('goalLbl')+'</div></div><div class="card2 p-2.5"><div class="font-black text-[13px]">'+S.profile.daily+' '+t('minShort')+'</div><div class="text-[9.5px] muted font-bold">'+t('dailyLbl')+'</div></div></div>'
+  +'<div class="card2 p-3 mt-3 flex justify-between text-[12.5px]"><span>🔥 '+S.streakCount+' '+t('streak')+'</span><span>✅ '+S.completedTotal+' '+t('tasksWord')+'</span><span>🏁 '+S.testHistory.length+' '+t('nav_test')+'</span></div>'
+  +'<button class="btn w-full mt-4" onclick="closeProfile();changeGoal()">'+t('changeGoal')+'</button>'
+  +'<button class="w-full mt-2 text-[13px] font-bold text-rose-500 py-2.5 rounded-xl border border-rose-500/30" onclick="resetAll()">'+t('resetBtn')+'</button>'
+  +'<button class="btn-ghost w-full mt-2" onclick="closeProfile()">'+t('close')+'</button>';
+  document.getElementById('profileModal').classList.remove('hidden');
+}
+function closeProfile(){document.getElementById('profileModal').classList.add('hidden')}
+function resetAll(){if(confirm(t('resetConfirm'))){localStorage.removeItem(KEY);location.reload()}}
+function changeGoal(){obStep=0;obData=S.profile?{name:S.profile.name,goal:S.profile.goal,cur:S.profile.cur,tar:S.profile.tar,deadline:S.profile.deadline,daily:S.profile.daily}:{name:'',goal:'travel',cur:'A1',tar:'A2',deadline:todayKey(addDays(new Date(),84)),daily:30};obOpen=true;document.getElementById('onboarding').classList.remove('hidden');document.getElementById('appMain').style.visibility='hidden';document.getElementById('bottomNav').style.visibility='hidden';renderOb()}
+
+/* ════════════════════════ Onboarding ════════════════════════ */
+let obOpen=false,obStep=0;
+let obData={name:'',goal:'travel',cur:'A1',tar:'A2',deadline:todayKey(addDays(new Date(),84)),daily:30};
+function obSet(k,v){obData[k]=v;renderOb()}
+function obGo(d){obStep=Math.min(2,Math.max(0,obStep+d));renderOb()}
+function renderOb(){
+  const b=document.getElementById('obBody');syncLangBtns();
+  document.querySelectorAll('#obDots > div').forEach((d,i)=>{d.className='h-1.5 flex-1 rounded-full '+(i<=obStep?'bg-indigo-500':'bg-slate-300 dark:bg-[#223657]')});
+  if(obStep===0){
+    b.innerHTML='<div class="fade"><div class="text-[24px] font-black leading-tight">'+t('welcome')+'</div><p class="text-[13px] muted mt-1">'+t('welcomeSub')+'</p>'
+    +'<label class="text-[12px] font-bold muted block mt-5 mb-1.5">'+t('yourName')+'</label><input id="obName" class="input" placeholder="'+t('namePh')+'" value="'+esc(obData.name)+'" oninput="obData.name=this.value">'
+    +'<div class="text-[12px] font-bold muted mt-5 mb-2">'+t('chooseGoal')+'</div><div class="grid grid-cols-2 gap-2">'
+    +GOALS.map(g=>'<button class="selcard '+(obData.goal===g?'on':'')+'" onclick="obSet(\'goal\',\''+g+'\')"><div class="font-extrabold text-[14px]">'+t('goal_'+g)+'</div><div class="text-[11px] muted">'+t('goal_'+g+'_d')+'</div></button>').join('')+'</div>'
+    +'<button class="btn w-full mt-6" onclick="obGo(1)">'+t('nextBtn')+' →</button></div>';
+  }else if(obStep===1){
+    b.innerHTML='<div class="fade"><div class="text-[22px] font-black">'+t('curLevel')+' → '+t('tarLevel')+'</div>'
+    +'<div class="text-[12px] font-bold muted mt-5 mb-2">'+t('curLevel')+'</div><div class="flex gap-1.5 flex-wrap">'+LEVELS.map(l=>'<button class="chip '+(obData.cur===l?'on':'')+'" onclick="obSet(\'cur\',\''+l+'\')">'+l+'</button>').join('')+'</div>'
+    +'<div class="text-[12px] font-bold muted mt-4 mb-2">'+t('tarLevel')+'</div><div class="flex gap-1.5 flex-wrap">'+LEVELS.map(l=>'<button class="chip '+(obData.tar===l?'on':'')+'" onclick="obSet(\'tar\',\''+l+'\')">'+l+'</button>').join('')+'</div>'
+    +'<label class="text-[12px] font-bold muted block mt-5 mb-1.5">'+t('deadlineLbl')+'</label><input type="date" class="input" min="'+todayKey()+'" value="'+obData.deadline+'" onchange="obData.deadline=this.value">'
+    +'<div class="text-[12px] font-bold muted mt-5 mb-2">'+t('dailyMins')+'</div><div class="grid grid-cols-4 gap-1.5">'+[15,30,45,60].map(m=>'<button class="chip text-center '+(obData.daily===m?'on':'')+'" onclick="obSet(\'daily\','+m+')">'+m+'</button>').join('')+'</div>'
+    +'<div class="flex gap-2 mt-6"><button class="btn-ghost flex-1" onclick="obGo(-1)">← '+t('backBtn')+'</button><button class="btn flex-1" onclick="obGo(1)">'+t('nextBtn')+' →</button></div></div>';
+  }else{
+    const dl=Math.max(0,Math.ceil((parseKey(obData.deadline)-parseKey(todayKey()))/86400000));
+    b.innerHTML='<div class="fade"><div class="text-[22px] font-black">'+t('summary')+'</div>'
+    +'<div class="card p-4 mt-4"><div class="text-[18px] font-black">'+goalName(obData.goal)+' · '+obData.cur+' → '+obData.tar+'</div>'
+    +'<div class="grid grid-cols-3 gap-2 mt-3 text-center"><div class="card2 p-2.5"><div class="font-black text-[14px]">'+dl+'</div><div class="text-[9.5px] muted font-bold">'+t('daysLeft')+'</div></div><div class="card2 p-2.5"><div class="font-black text-[14px]">'+obData.daily+'</div><div class="text-[9.5px] muted font-bold">'+t('perDay')+'</div></div><div class="card2 p-2.5"><div class="font-black text-[14px]">12</div><div class="text-[9.5px] muted font-bold">'+t('weeksWord')+'</div></div></div>'
+    +'<div class="text-[12px] muted mt-3 leading-relaxed">'+t('m1t')+' → '+t('m2t')+' → '+t('m3t')+'</div></div>'
+    +'<div class="flex gap-2 mt-6"><button class="btn-ghost flex-1" onclick="obGo(-1)">← '+t('backBtn')+'</button><button class="btn flex-1" onclick="finishOb()">🚀 '+t('startBtn2')+'</button></div></div>';
+  }
+}
+function finishOb(){
+  const editing=!!S.profile;
+  const name=(obData.name||'').trim()||'Learner';
+  let tar=obData.tar,cur=obData.cur;
+  if(LEVELS.indexOf(tar)<=LEVELS.indexOf(cur))tar=LEVELS[Math.min(LEVELS.length-1,LEVELS.indexOf(cur)+1)];
+  S.profile={name,goal:obData.goal,cur,tar,deadline:obData.deadline<todayKey()?todayKey(addDays(new Date(),84)):obData.deadline,daily:obData.daily,createdAt:editing?S.profile.createdAt:todayKey()};
+  if(!editing){S.tasksDate='';rollover();seedActivity();if(!S.chat.length)S.chat=[{r:'ai',x:t('ai_welcome')}]}
+  obOpen=false;save();
+  document.getElementById('onboarding').classList.add('hidden');
+  document.getElementById('appMain').style.visibility='';document.getElementById('bottomNav').style.visibility='';
+  goPage('dashboard');
+}
+
+/* ════════════════════════ Init ════════════════════════ */
+rollover();applyTheme();syncLangBtns();syncAvatar();
+if(S.profile){
+  document.getElementById('onboarding').classList.add('hidden');goPage(S.page||'dashboard');
+  if(!S.chat.length){S.chat=[{r:'ai',x:t('ai_welcome')}];save()}
+}else{
+  obOpen=true;obStep=0;
+  document.getElementById('onboarding').classList.remove('hidden');
+  document.getElementById('appMain').style.visibility='hidden';document.getElementById('bottomNav').style.visibility='hidden';
+  renderOb();renderAll();
+}
+</script>
+</body>
+</html>
