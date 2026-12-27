@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>PathFinder — Learn English</title>
+<title>Dream Life — Your goals, your plan</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
 tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif']},colors:{brand:{400:'#38bdf8',500:'#6366f1',600:'#4f46e5'},ink:'#0a1120'}}}}
@@ -70,6 +70,22 @@ html.dark .qopt{border-color:#2a3d63}
 .qopt.sel{border-color:#6366f1;background:rgba(99,102,241,.12)}
 .qopt.good{border-color:#10b981;background:rgba(16,185,129,.13)}
 .qopt.bad{border-color:#ef4444;background:rgba(239,68,68,.12)}
+/* Dream Life visual refresh */
+:root{color-scheme:light}
+body{font-family:Inter,system-ui,sans-serif;letter-spacing:-.012em}
+html.dark body{background:radial-gradient(ellipse at 8% -12%,rgba(16,185,129,.13),transparent 34%),radial-gradient(ellipse at 100% 8%,rgba(99,102,241,.15),transparent 30%),#070e1c;color:#eef2ff}
+.card{border-radius:22px;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+html.dark .card{background:linear-gradient(145deg,rgba(17,29,49,.98),rgba(12,22,39,.98));border-color:#243752;box-shadow:0 12px 34px rgba(0,0,0,.22)}
+.card:focus-within{border-color:rgba(16,185,129,.65)}
+.btn{background:linear-gradient(120deg,#059669,#0d9488 55%,#0891b2);box-shadow:0 9px 24px rgba(5,150,105,.24);border-radius:15px}
+.chip.on{background:#059669;border-color:#059669}
+.input:focus{border-color:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.12)}
+.selcard{border-radius:18px;min-height:86px;transition:all .18s ease}
+.selcard.on{border-color:#10b981;background:rgba(16,185,129,.1);box-shadow:0 0 0 1px rgba(16,185,129,.22)}
+.bar-fill{background:linear-gradient(90deg,#10b981,#14b8a6,#38bdf8)}
+.navbtn.on{color:#10b981}.navdot{background:#10b981}
+#onboarding{background:radial-gradient(ellipse at 90% 0%,rgba(16,185,129,.12),transparent 34%),radial-gradient(ellipse at 0% 80%,rgba(99,102,241,.1),transparent 30%),#070e1c}
+@media(min-width:640px){.card:hover{transform:translateY(-2px)}}
 </style>
 </head>
 <body class="min-h-screen">
@@ -78,8 +94,8 @@ html.dark .qopt{border-color:#2a3d63}
 <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/85 dark:bg-[#070e1c]/85 border-b border-slate-200 dark:border-[#1b2b47]">
   <div class="max-w-3xl mx-auto px-3 h-[56px] flex items-center gap-1.5">
     <div class="flex items-center gap-2 min-w-0">
-      <div class="w-8 h-8 rounded-xl grid place-items-center text-white font-black text-sm flex-none" style="background:linear-gradient(135deg,#6366f1,#06b6d4)">P</div>
-      <div class="font-extrabold tracking-tight text-[15px] truncate">Path<span class="text-indigo-500 dark:text-indigo-400">Finder</span></div>
+      <div class="w-9 h-9 rounded-xl grid place-items-center text-white font-black text-sm flex-none shadow-lg" style="background:linear-gradient(135deg,#16a34a,#0d9488)">D</div>
+      <div class="font-extrabold tracking-tight text-[16px] truncate">Dream <span class="text-emerald-500">Life</span></div>
     </div>
     <div class="flex-1"></div>
     <div class="flex items-center rounded-[10px] border border-slate-200 dark:border-[#223657] bg-slate-50 dark:bg-[#101b31] p-0.5 flex-none" id="langSwitch">
@@ -113,13 +129,13 @@ html.dark .qopt{border-color:#2a3d63}
 
 <!-- ══════════ BOTTOM NAV ══════════ -->
 <nav id="bottomNav" class="fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 dark:border-[#1b2b47] bg-white/92 dark:bg-[#0a1322]/95 backdrop-blur-xl" style="padding-bottom:env(safe-area-inset-bottom)">
-  <div class="max-w-3xl mx-auto grid grid-cols-6 px-1">
+  <div class="max-w-3xl mx-auto grid grid-cols-5 px-1">
     <button class="navbtn" data-nav="dashboard" onclick="goPage('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span data-i18n="nav_home"></span><span class="navdot"></span></button>
     <button class="navbtn" data-nav="plan" onclick="goPage('plan')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 20H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h4v18zM9 2h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9"/><path d="M13 7h4M13 11h4"/></svg><span data-i18n="nav_plan"></span><span class="navdot"></span></button>
     <button class="navbtn" data-nav="class" onclick="goPage('class')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 9h6M7 12h4"/></svg><span data-i18n="nav_class"></span><span class="navdot"></span></button>
     <button class="navbtn" data-nav="today" onclick="goPage('today')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/></svg><span data-i18n="nav_today"></span><span class="navdot"></span></button>
     <button class="navbtn" data-nav="test" onclick="goPage('test')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span data-i18n="nav_test"></span><span class="navdot"></span></button>
-    <button class="navbtn" data-nav="ai" onclick="goPage('ai')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3c-1.4 0-2.8-.3-4-.9L3 20l1.2-5.2A8.3 8.3 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg><span data-i18n="nav_ai"></span><span class="navdot"></span></button>
+    <button class="navbtn hidden" data-nav="ai" onclick="goPage('ai')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3c-1.4 0-2.8-.3-4-.9L3 20l1.2-5.2A8.3 8.3 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg><span data-i18n="nav_ai"></span><span class="navdot"></span></button>
   </div>
 </nav>
 
@@ -127,8 +143,8 @@ html.dark .qopt{border-color:#2a3d63}
 <div id="onboarding" class="hidden fixed inset-0 z-[60] overflow-y-auto bg-[#eef2f7] dark:bg-[#070e1c]">
   <div class="max-w-md mx-auto px-4 py-6 min-h-full flex flex-col">
     <div class="flex items-center gap-2">
-      <div class="w-9 h-9 rounded-xl grid place-items-center text-white font-black" style="background:linear-gradient(135deg,#6366f1,#06b6d4)">P</div>
-      <div class="font-extrabold text-lg">Path<span class="text-indigo-500">Finder</span></div>
+      <div class="w-9 h-9 rounded-xl grid place-items-center text-white font-black shadow-lg" style="background:linear-gradient(135deg,#16a34a,#0d9488)">D</div>
+      <div class="font-extrabold text-lg">Dream <span class="text-emerald-500">Life</span></div>
       <div class="flex-1"></div>
       <div class="flex items-center rounded-[10px] border border-slate-300 dark:border-[#223657] p-0.5">
         <button class="langbtn ob-lang" data-lang="ru" onclick="setLang('ru')">RU</button>
@@ -169,7 +185,7 @@ notif:"Notifications",n1t:"Daily quiz is ready",n1b:"5 questions · about 5 minu
 profile:"Profile",level:"Level",goalLbl:"Goal",deadlineLbl:"Deadline",dailyLbl:"Daily",resetBtn:"Reset all data",resetConfirm:"Delete profile, tasks, tests and chats?",close:"Close",nameLbl:"Name",
 welcome:"Build your path",welcomeSub:"Set a goal — we build a 12-week plan.",yourName:"Your name",namePh:"e.g. Amina",chooseGoal:"Your goal",chooseLang:"App language",nextBtn:"Next",backBtn:"Back",
 curLevel:"Current level",tarLevel:"Target level",dailyMins:"Minutes per day",summary:"Your plan",startBtn2:"Start learning",perDay:"min/day",weeksWord:"weeks",
-goal_travel:"Travel",goal_travel_d:"Trips & airports",goal_ielts:"IELTS",goal_ielts_d:"Exam prep",goal_work:"Work",goal_work_d:"Office & emails",goal_school:"School",goal_school_d:"Grades & homework",goal_speak:"Speaking",goal_speak_d:"Talk fluently",
+goal_education:"Education",goal_education_d:"Build knowledge and study skills",eduFocusTitle:"What would you like to achieve?",eduFocus_exam:"Prepare for an exam",eduFocus_school:"Improve school subjects",eduFocus_topic:"Master a new topic",eduFocus_study:"Build better study habits",eduFocus_reading:"Read and understand more",eduPlanWeek:"Study week",eduPlanMethod:"Learning method",eduPlanOutcome:"Practice, review and check what you learned",eduMonth1t:"Build the foundation",eduMonth1d:"Set a goal, organize materials and learn consistently",eduMonth2t:"Practice and improve",eduMonth2d:"Work through topics and strengthen understanding",eduMonth3t:"Apply your knowledge",eduMonth3d:"Review, practice independently and check progress",task_edu_read:"Read one short section and write down the main idea",task_edu_practice:"Complete a focused practice exercise",task_edu_notes:"Make clear notes on one important topic",task_edu_recall:"Recall yesterday’s topic without looking at notes",task_edu_focus:"Study one topic without distractions",task_edu_explain:"Explain what you learned in your own words",task_edu_plan:"Choose the next small learning step",goal_travel:"Travel",goal_travel_d:"Trips & airports",goal_ielts:"IELTS",goal_ielts_d:"Exam prep",goal_work:"Work",goal_work_d:"Office & emails",goal_school:"School",goal_school_d:"Grades & homework",goal_speak:"Speaking",goal_speak_d:"Talk fluently",
 explainThis:"Explain this",classStarted:"Lesson",vocabTopic:"Vocabulary",grammarTopic:"Grammar",listeningTopic:"Listening",
 ai_welcome:"Hi! I am your AI tutor. Ask about grammar, words, or tap “Practice dialogue” and we will talk in English.",
 ai_present:"Present Simple is for habits and facts.\nForm: I/you/we/they + verb · he/she/it + verb + s.\nExamples: “She goes to work at 9.” · “They play football on Sundays.”\nSignal words: always, usually, every day.\nTry: make a sentence about your morning.",
@@ -203,7 +219,7 @@ notif:"Уведомления",n1t:"Тест дня готов",n1b:"5 вопр�
 profile:"Профиль",level:"Уровень",goalLbl:"Цель",deadlineLbl:"Срок",dailyLbl:"В день",resetBtn:"Сбросить все данные",resetConfirm:"Удалить профиль, задачи, тесты и чаты?",close:"Закрыть",nameLbl:"Имя",
 welcome:"Ваш путь к цели",welcomeSub:"Выберите цель — соберём план на 12 недель.",yourName:"Ваше имя",namePh:"например, Амина",chooseGoal:"Ваша цель",chooseLang:"Язык приложения",nextBtn:"Далее",backBtn:"Назад",
 curLevel:"Текущий уровень",tarLevel:"Целевой уровень",dailyMins:"Минут в день",summary:"Ваш план",startBtn2:"Начать учиться",perDay:"мин/день",weeksWord:"недель",
-goal_travel:"Путешествия",goal_travel_d:"Поездки и аэропорты",goal_ielts:"IELTS",goal_ielts_d:"Подготовка к экзамену",goal_work:"Работа",goal_work_d:"Офис и письма",goal_school:"Школа",goal_school_d:"Оценки и домашка",goal_speak:"Говорение",goal_speak_d:"Свободная речь",
+goal_education:"Образование",goal_education_d:"Знания, учёба и развитие навыков",eduFocusTitle:"Какой результат вы хотите получить?",eduFocus_exam:"Подготовиться к экзамену",eduFocus_school:"Улучшить знания по школьным предметам",eduFocus_topic:"Освоить новую тему",eduFocus_study:"Выработать полезные привычки учёбы",eduFocus_reading:"Больше читать и лучше понимать",eduPlanWeek:"Учебная неделя",eduPlanMethod:"Метод обучения",eduPlanOutcome:"Практика, повторение и проверка знаний",eduMonth1t:"Создаём основу",eduMonth1d:"Определяем цель, готовим материалы и учимся регулярно",eduMonth2t:"Практикуемся и улучшаем знания",eduMonth2d:"Разбираем темы и укрепляем понимание",eduMonth3t:"Применяем знания",eduMonth3d:"Повторяем, практикуемся самостоятельно и проверяем прогресс",task_edu_read:"Прочитать небольшой раздел и записать главную мысль",task_edu_practice:"Выполнить одно целевое упражнение",task_edu_notes:"Сделать понятные заметки по важной теме",task_edu_recall:"Вспомнить вчерашнюю тему без подсказок",task_edu_focus:"Изучить одну тему без отвлечений",task_edu_explain:"Объяснить изученное своими словами",task_edu_plan:"Выбрать следующий небольшой шаг в учёбе",goal_travel:"Путешествия",goal_travel_d:"Поездки и аэропорты",goal_ielts:"IELTS",goal_ielts_d:"Подготовка к экзамену",goal_work:"Работа",goal_work_d:"Офис и письма",goal_school:"Школа",goal_school_d:"Оценки и домашка",goal_speak:"Говорение",goal_speak_d:"Свободная речь",
 explainThis:"Объясни это",classStarted:"Урок",vocabTopic:"Слова",grammarTopic:"Грамматика",listeningTopic:"Аудирование",
 ai_welcome:"Привет! Я ваш AI-учитель. Спросите о грамматике или словах, либо нажмите «Диалог-практика» — поговорим по-английски.",
 ai_present:"Present Simple — для привычек и фактов.\nФорма: I/you/we/they + глагол · he/she/it + глагол + s.\nПримеры: «She goes to work at 9.» · «They play football on Sundays.»\nСлова-сигналы: always, usually, every day.\nПопробуйте: составьте предложение о своём утре.",
@@ -237,7 +253,7 @@ notif:"Bildirishnomalar",n1t:"Kun testi tayyor",n1b:"5 savol · taxminan 5 daqiq
 profile:"Profil",level:"Daraja",goalLbl:"Maqsad",deadlineLbl:"Muddat",dailyLbl:"Kuniga",resetBtn:"Barcha ma’lumotni tozalash",resetConfirm:"Profil, vazifalar, testlar va chatlar o‘chirilsinmi?",close:"Yopish",nameLbl:"Ism",
 welcome:"Maqsad sari yo‘lingiz",welcomeSub:"Maqsad tanlang — 12 haftalik reja tuzamiz.",yourName:"Ismingiz",namePh:"masalan, Amina",chooseGoal:"Maqsadingiz",chooseLang:"Ilova tili",nextBtn:"Keyingi",backBtn:"Orqaga",
 curLevel:"Hozirgi daraja",tarLevel:"Maqsad daraja",dailyMins:"Kuniga daqiqa",summary:"Rejangiz",startBtn2:"O‘qishni boshlash",perDay:"daq/kun",weeksWord:"hafta",
-goal_travel:"Sayohat",goal_travel_d:"Saf va aeroportlar",goal_ielts:"IELTS",goal_ielts_d:"Imtihonga tayyorlov",goal_work:"Ish",goal_work_d:"Ofis va xatlar",goal_school:"Maktab",goal_school_d:"Baholar va uy ishi",goal_speak:"Gapirish",goal_speak_d:"Erkin nutq",
+goal_education:"Ta’lim",goal_education_d:"Bilim va o‘qish ko‘nikmalarini rivojlantirish",eduFocusTitle:"Qanday natijaga erishmoqchisiz?",eduFocus_exam:"Imtihonga tayyorlanish",eduFocus_school:"Maktab fanlari bo‘yicha bilimni oshirish",eduFocus_topic:"Yangi mavzuni o‘zlashtirish",eduFocus_study:"Foydali o‘qish odatlarini shakllantirish",eduFocus_reading:"Ko‘proq o‘qish va yaxshiroq tushunish",eduPlanWeek:"O‘quv haftasi",eduPlanMethod:"O‘rganish usuli",eduPlanOutcome:"Mashq qilish, takrorlash va bilimni tekshirish",eduMonth1t:"Poydevor yaratish",eduMonth1d:"Maqsadni belgilash, materiallarni tayyorlash va muntazam o‘rganish",eduMonth2t:"Mashq qilish va rivojlanish",eduMonth2d:"Mavzularni o‘rganish va tushunchani mustahkamlash",eduMonth3t:"Bilimni amalda qo‘llash",eduMonth3d:"Takrorlash, mustaqil mashq qilish va natijani tekshirish",task_edu_read:"Qisqa bo‘limni o‘qib, asosiy fikrni yozib oling",task_edu_practice:"Mavzuga oid bitta mashqni bajaring",task_edu_notes:"Muhim mavzu bo‘yicha tushunarli qaydlar yozing",task_edu_recall:"Kechagi mavzuni qaydlarga qaramasdan eslang",task_edu_focus:"Bir mavzuni chalg‘imasdan o‘rganing",task_edu_explain:"O‘rganganingizni o‘z so‘zlaringiz bilan tushuntiring",task_edu_plan:"O‘qish uchun keyingi kichik qadamni tanlang",goal_travel:"Sayohat",goal_travel_d:"Saf va aeroportlar",goal_ielts:"IELTS",goal_ielts_d:"Imtihonga tayyorlov",goal_work:"Ish",goal_work_d:"Ofis va xatlar",goal_school:"Maktab",goal_school_d:"Baholar va uy ishi",goal_speak:"Gapirish",goal_speak_d:"Erkin nutq",
 explainThis:"Shuni tushuntir",classStarted:"Dars",vocabTopic:"So‘zlar",grammarTopic:"Grammatika",listeningTopic:"Tinglash",
 ai_welcome:"Salom! Men sizning AI o‘qituvchingizman. Grammatika yoki so‘zlar haqida so‘rang, yoki «Dialog amaliyoti»ni bosing — inglizcha gaplashamiz.",
 ai_present:"Present Simple — odatlar va faktlar uchun.\nShakl: I/you/we/they + fe’l · he/she/it + fe’l + s.\nMisollar: «She goes to work at 9.» · «They play football on Sundays.»\nSignal so‘zlar: always, usually, every day.\nUrinib ko‘ring: tongingiz haqida gap tuzing.",
@@ -257,7 +273,7 @@ const LOCALE={en:'en-US',ru:'ru-RU',uz:'uz-UZ'};
 
 /* ════════════════════════ Content data ════════════════════════ */
 const LEVELS=['A0','A1','A2','B1','B2','C1'];
-const GOALS=['travel','ielts','work','school','speak'];
+const GOALS=['education','travel','ielts','work','school','speak'];
 const CURRICULUM=[
 ["Daily Routines","Present Simple","Can talk about your day"],["Family & Home","Possessives, articles","Can describe your family"],["Food & Shopping","Countable nouns, some/any","Can order food & shop"],["City & Transport","Prepositions of place","Can ask for directions"],
 ["Past Stories","Past Simple","Can tell what happened"],["Plans & Future","Going to / will","Can talk about plans"],["Work & Study","Present Continuous","Can describe actions now"],["Health & Body","Should / must","Can explain a problem"],
@@ -296,6 +312,8 @@ const QBANK=[
 {q:"___ you help me, please?",o:["Can","Did yesterday","Goes","Has got yesterday"],a:0,c:"grammar",e:"Can you…? is a polite request."}];
 const TASKPOOL=[
 {id:'vocab',mins:10,type:'vocab'},{id:'grammar',mins:15,type:'grammar'},{id:'listen',mins:10,type:'listen'},{id:'speak',mins:10,type:'speak'},{id:'read',mins:12,type:'read'},{id:'write',mins:12,type:'write'},{id:'review',mins:8,type:'review'}];
+const EDU_TASKPOOL=[{id:'edu_read',mins:10,type:'read'},{id:'edu_practice',mins:15,type:'grammar'},{id:'edu_notes',mins:10,type:'write'},{id:'edu_recall',mins:8,type:'review'},{id:'edu_focus',mins:15,type:'vocab'},{id:'edu_explain',mins:10,type:'speak'},{id:'edu_plan',mins:5,type:'write'}];
+function activeTaskPool(){return S.profile&&S.profile.goal==='education'?EDU_TASKPOOL:TASKPOOL}
 const WORKLOAD_N={low:3,normal:5,extra:7};
 
 /* ════════════════════════ State ════════════════════════ */
@@ -317,11 +335,11 @@ function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function makeTasks(){
   const n=WORKLOAD_N[S.workload]||5;const done=S.tasks.filter(x=>x.done);
   const items=done.slice();
-  for(const p of TASKPOOL){if(items.length>=n)break;if(!items.find(x=>x.id===p.id))items.push({id:p.id,mins:p.mins,type:p.type,done:false})}
+  for(const p of activeTaskPool()){if(items.length>=n)break;if(!items.find(x=>x.id===p.id))items.push({id:p.id,mins:p.mins,type:p.type,done:false})}
   return items.slice(0,Math.max(n,items.length));
 }
 function rollover(){
-  if(S.tasksDate!==todayKey()){S.tasksDate=todayKey();S.tasks=TASKPOOL.slice(0,WORKLOAD_N[S.workload]).map(p=>({id:p.id,mins:p.mins,type:p.type,done:false}));save()}
+  if(S.tasksDate!==todayKey()){S.tasksDate=todayKey();S.tasks=activeTaskPool().slice(0,WORKLOAD_N[S.workload]).map(p=>({id:p.id,mins:p.mins,type:p.type,done:false}));save()}
 }
 function seedActivity(){
   const vals=[25,35,15,40,20,30];
@@ -329,10 +347,10 @@ function seedActivity(){
   S.streakCount=4;S.lastDoneDate=todayKey(addDays(new Date(),-1));
 }
 function daysLeft(){if(!S.profile)return 0;const d=Math.ceil((parseKey(S.profile.deadline)-parseKey(todayKey()))/86400000);return Math.max(0,d)}
-function curWeekIdx(){if(!S.profile)return 0;const d=Math.floor((parseKey(todayKey())-parseKey(S.profile.createdAt))/86400000/7);return Math.min(11,Math.max(0,d))}
+function curWeekIdx(){if(!S.profile)return 0;const perWeek=(WORKLOAD_N[S.workload]||5)*7;return Math.min(11,Math.floor((S.completedTotal||0)/perWeek))}
 function weekStatus(i){const c=curWeekIdx();return i<c?'done':i===c?'active':'locked'}
 function todayDonePct(){if(!S.tasks.length)return 0;return Math.round(S.tasks.filter(x=>x.done).length/S.tasks.length*100)}
-function goalProgress(){const doneW=CURRICULUM.filter((_,i)=>weekStatus(i)==='done').length;return Math.min(100,Math.round(((doneW+(weekStatus(curWeekIdx())==='active'?todayDonePct()/100:0))/12)*100))}
+function goalProgress(){const perWeek=(WORKLOAD_N[S.workload]||5)*7;return Math.min(100,Math.round(((S.completedTotal||0)/(perWeek*12))*100))}
 function contextStr(){const L=LESSONS[S.lessonId];const st=L.steps[S.lessonStep];const nx=S.tasks.find(x=>!x.done);return L.name+' · '+t('step')+' '+(S.lessonStep+1)+(nx?' · '+t('nav_today')+': '+t('task_'+nx.id):'')}
 
 /* ════════════════════════ Chrome (header/nav/theme) ════════════════════════ */
@@ -364,7 +382,7 @@ function renderDashboard(){
     bars+='<div class="flex-1 flex flex-col items-center gap-1.5"><div class="text-[10px] font-bold '+(isT?'text-cyan-500':'muted')+'">'+v+'</div><div class="w-full flex items-end justify-center" style="height:74px"><div class="bar w-[70%] max-w-[26px]" style="height:'+Math.max(6,Math.round(v/max*100))+'%"></div></div><div class="text-[10px] font-bold '+(isT?'text-cyan-500':'muted')+'">'+d.toLocaleDateString(LOCALE[S.lang],{weekday:'short'}).slice(0,3)+'</div></div>'}
   const cw=curWeekIdx();
   const mile=[0,1,2].map(m=>{const st=cw>= (m+1)*4?'done':cw>=m*4?'active':'locked';const mp=st==='done'?100:st==='active'?Math.round(((cw-m*4)/4)*100+(100/4)*(todayDonePct()/100)):0;
-    return '<div class="flex items-center gap-3 py-3 border-t border-slate-100 dark:border-[#1d2c49] first:border-0"><div class="w-9 h-9 rounded-xl grid place-items-center text-sm flex-none '+(st==='done'?'bg-emerald-500/15 text-emerald-500':st==='active'?'bg-indigo-500/15 text-indigo-400':'bg-slate-500/10 muted')+'">'+(st==='done'?'✓':st==='active'?'▶':'🔒')+'</div><div class="flex-1 min-w-0"><div class="text-[13px] font-bold truncate">'+t('month')+' '+(m+1)+' · '+t('m'+(m+1)+'t')+'</div><div class="text-[11px] muted truncate">'+t('m'+(m+1)+'d')+'</div><div class="bar-wrap mt-1.5" style="height:6px"><div class="bar-fill" style="width:'+mp+'%"></div></div></div><span class="badge '+(st==='done'?'bg-emerald-500/15 text-emerald-500':st==='active'?'bg-indigo-500/15 text-indigo-400':'bg-slate-500/10 muted')+'">'+t('status_'+st)+'</span></div>'}).join('');
+    return '<div class="flex items-center gap-3 py-3 border-t border-slate-100 dark:border-[#1d2c49] first:border-0"><div class="w-9 h-9 rounded-xl grid place-items-center text-sm flex-none '+(st==='done'?'bg-emerald-500/15 text-emerald-500':st==='active'?'bg-indigo-500/15 text-indigo-400':'bg-slate-500/10 muted')+'">'+(st==='done'?'✓':st==='active'?'▶':'🔒')+'</div><div class="flex-1 min-w-0"><div class="text-[13px] font-bold truncate">'+t('month')+' '+(m+1)+' · '+(S.profile.goal==='education'?t('eduMonth'+(m+1)+'t'):t('m'+(m+1)+'t'))+'</div><div class="text-[11px] muted truncate">'+(S.profile.goal==='education'?t('eduMonth'+(m+1)+'d'):t('m'+(m+1)+'d'))+'</div><div class="bar-wrap mt-1.5" style="height:6px"><div class="bar-fill" style="width:'+mp+'%"></div></div></div><span class="badge '+(st==='done'?'bg-emerald-500/15 text-emerald-500':st==='active'?'bg-indigo-500/15 text-indigo-400':'bg-slate-500/10 muted')+'">'+t('status_'+st)+'</span></div>'}).join('');
   el.innerHTML='<div class="fade">'
   +'<div class="flex items-end justify-between gap-2"><div class="min-w-0"><div class="text-[22px] font-black leading-tight truncate">'+greet+', '+esc(S.profile.name.split(' ')[0])+' 👋</div><div class="text-[12px] muted capitalize">'+new Date().toLocaleDateString(LOCALE[S.lang],{weekday:'long',day:'numeric',month:'long'})+'</div></div>'
   +'<div class="card2 px-3 py-2 text-center flex-none"><div class="text-[17px] font-black text-orange-500 leading-none">🔥 '+S.streakCount+'</div><div class="text-[9.5px] muted font-bold mt-0.5">'+t('streak')+'</div></div></div>'
@@ -390,9 +408,9 @@ function renderPlan(){
   +'<div class="flex gap-2 mt-3 overflow-x-auto no-sb pb-1">'+filters.map(f=>'<button class="chip '+(S.planFilter===f[0]?'on':'')+'" onclick="setPlanFilter(\''+f[0]+'\')">'+f[1]+'</button>').join('')+'</div>';
   for(let m=0;m<3;m++){
     let cards='';
-    for(let w=m*4;w<m*4+4;w++){const st=weekStatus(w);if(S.planFilter!=='all'&&S.planFilter!==st)continue;const c=CURRICULUM[w];
+    for(let w=m*4;w<m*4+4;w++){const st=weekStatus(w);if(S.planFilter!=='all'&&S.planFilter!==st)continue;const c=S.profile.goal==='education'?[t('eduPlanWeek')+' '+(w+1),t('eduPlanMethod'),t('eduPlanOutcome')]:CURRICULUM[w];
       cards+='<div class="card p-3.5 '+(st==='locked'?'opacity-60':'')+'"><div class="flex items-center justify-between gap-2"><span class="text-[11px] font-black muted">'+t('week')+' '+(w+1)+'</span><span class="badge '+(st==='done'?'bg-emerald-500/15 text-emerald-500':st==='active'?'bg-indigo-500 text-white':'bg-slate-500/10 muted')+'">'+t('status_'+st)+'</span></div><div class="font-extrabold text-[14px] mt-1.5 leading-snug">'+c[0]+'</div><div class="text-[11.5px] muted mt-1"><b>'+t('grammar')+':</b> '+c[1]+'</div><div class="text-[11.5px] muted"><b>'+t('outcome')+':</b> '+c[2]+'</div>'+(st==='active'?'<button class="btn w-full mt-2.5 !py-2 !text-[12px]" onclick="goPage(\'class\')">'+t('nextBtn')+' →</button>':'')+'</div>'}
-    if(cards)html+='<div class="mt-4"><div class="flex items-center gap-2"><span class="badge bg-indigo-500/15 text-indigo-500 dark:text-indigo-300">'+t('month')+' '+(m+1)+'</span><span class="font-extrabold text-[13px]">'+t('m'+(m+1)+'t')+'</span></div><div class="grid sm:grid-cols-2 gap-2.5 mt-2.5">'+cards+'</div></div>';
+    if(cards)html+='<div class="mt-4"><div class="flex items-center gap-2"><span class="badge bg-indigo-500/15 text-indigo-500 dark:text-indigo-300">'+t('month')+' '+(m+1)+'</span><span class="font-extrabold text-[13px]">'+(S.profile.goal==='education'?t('eduMonth'+(m+1)+'t'):t('m'+(m+1)+'t'))+'</span></div><div class="grid sm:grid-cols-2 gap-2.5 mt-2.5">'+cards+'</div></div>';
   }
   el.innerHTML=html+'</div>';
 }
@@ -581,11 +599,11 @@ function openProfile(){
 }
 function closeProfile(){document.getElementById('profileModal').classList.add('hidden')}
 function resetAll(){if(confirm(t('resetConfirm'))){localStorage.removeItem(KEY);location.reload()}}
-function changeGoal(){obStep=0;obData=S.profile?{name:S.profile.name,goal:S.profile.goal,cur:S.profile.cur,tar:S.profile.tar,deadline:S.profile.deadline,daily:S.profile.daily}:{name:'',goal:'travel',cur:'A1',tar:'A2',deadline:todayKey(addDays(new Date(),84)),daily:30};obOpen=true;document.getElementById('onboarding').classList.remove('hidden');document.getElementById('appMain').style.visibility='hidden';document.getElementById('bottomNav').style.visibility='hidden';renderOb()}
+function changeGoal(){obStep=0;obData=S.profile?{name:S.profile.name,goal:S.profile.goal,focus:S.profile.focus||'exam',cur:S.profile.cur,tar:S.profile.tar,deadline:S.profile.deadline,daily:S.profile.daily}:{name:'',goal:'education',focus:'exam',cur:'A1',tar:'A2',deadline:todayKey(addDays(new Date(),84)),daily:30};obOpen=true;document.getElementById('onboarding').classList.remove('hidden');document.getElementById('appMain').style.visibility='hidden';document.getElementById('bottomNav').style.visibility='hidden';renderOb()}
 
 /* ════════════════════════ Onboarding ════════════════════════ */
 let obOpen=false,obStep=0;
-let obData={name:'',goal:'travel',cur:'A1',tar:'A2',deadline:todayKey(addDays(new Date(),84)),daily:30};
+let obData={name:'',goal:'education',focus:'exam',cur:'A1',tar:'A2',deadline:todayKey(addDays(new Date(),84)),daily:30};
 function obSet(k,v){obData[k]=v;renderOb()}
 function obGo(d){obStep=Math.min(2,Math.max(0,obStep+d));renderOb()}
 function renderOb(){
@@ -598,16 +616,18 @@ function renderOb(){
     +GOALS.map(g=>'<button class="selcard '+(obData.goal===g?'on':'')+'" onclick="obSet(\'goal\',\''+g+'\')"><div class="font-extrabold text-[14px]">'+t('goal_'+g)+'</div><div class="text-[11px] muted">'+t('goal_'+g+'_d')+'</div></button>').join('')+'</div>'
     +'<button class="btn w-full mt-6" onclick="obGo(1)">'+t('nextBtn')+' →</button></div>';
   }else if(obStep===1){
-    b.innerHTML='<div class="fade"><div class="text-[22px] font-black">'+t('curLevel')+' → '+t('tarLevel')+'</div>'
-    +'<div class="text-[12px] font-bold muted mt-5 mb-2">'+t('curLevel')+'</div><div class="flex gap-1.5 flex-wrap">'+LEVELS.map(l=>'<button class="chip '+(obData.cur===l?'on':'')+'" onclick="obSet(\'cur\',\''+l+'\')">'+l+'</button>').join('')+'</div>'
-    +'<div class="text-[12px] font-bold muted mt-4 mb-2">'+t('tarLevel')+'</div><div class="flex gap-1.5 flex-wrap">'+LEVELS.map(l=>'<button class="chip '+(obData.tar===l?'on':'')+'" onclick="obSet(\'tar\',\''+l+'\')">'+l+'</button>').join('')+'</div>'
+    const focusOptions=['exam','school','topic','study','reading'];
+    const focusFields=obData.goal==='education'
+      ? '<div class="text-[12px] font-bold muted mt-5 mb-2">'+t('eduFocusTitle')+'</div><div class="grid grid-cols-1 gap-2">'+focusOptions.map(x=>'<button class="selcard '+(obData.focus===x?'on':'')+'" onclick="obSet(\'focus\',\''+x+'\')"><div class="font-extrabold text-[13px]">'+t('eduFocus_'+x)+'</div></button>').join('')+'</div>'
+      : '<div class="text-[12px] font-bold muted mt-5 mb-2">'+t('curLevel')+'</div><div class="flex gap-1.5 flex-wrap">'+LEVELS.map(l=>'<button class="chip '+(obData.cur===l?'on':'')+'" onclick="obSet(\'cur\',\''+l+'\')">'+l+'</button>').join('')+'</div><div class="text-[12px] font-bold muted mt-4 mb-2">'+t('tarLevel')+'</div><div class="flex gap-1.5 flex-wrap">'+LEVELS.map(l=>'<button class="chip '+(obData.tar===l?'on':'')+'" onclick="obSet(\'tar\',\''+l+'\')">'+l+'</button>').join('')+'</div>';
+    b.innerHTML='<div class="fade"><div class="text-[22px] font-black">'+(obData.goal==='education'?t('eduFocusTitle'):t('curLevel')+' → '+t('tarLevel'))+'</div>'+focusFields
     +'<label class="text-[12px] font-bold muted block mt-5 mb-1.5">'+t('deadlineLbl')+'</label><input type="date" class="input" min="'+todayKey()+'" value="'+obData.deadline+'" onchange="obData.deadline=this.value">'
     +'<div class="text-[12px] font-bold muted mt-5 mb-2">'+t('dailyMins')+'</div><div class="grid grid-cols-4 gap-1.5">'+[15,30,45,60].map(m=>'<button class="chip text-center '+(obData.daily===m?'on':'')+'" onclick="obSet(\'daily\','+m+')">'+m+'</button>').join('')+'</div>'
     +'<div class="flex gap-2 mt-6"><button class="btn-ghost flex-1" onclick="obGo(-1)">← '+t('backBtn')+'</button><button class="btn flex-1" onclick="obGo(1)">'+t('nextBtn')+' →</button></div></div>';
   }else{
     const dl=Math.max(0,Math.ceil((parseKey(obData.deadline)-parseKey(todayKey()))/86400000));
     b.innerHTML='<div class="fade"><div class="text-[22px] font-black">'+t('summary')+'</div>'
-    +'<div class="card p-4 mt-4"><div class="text-[18px] font-black">'+goalName(obData.goal)+' · '+obData.cur+' → '+obData.tar+'</div>'
+    +'<div class="card p-4 mt-4"><div class="text-[18px] font-black">'+goalName(obData.goal)+(obData.goal==='education'?' · '+t('eduFocus_'+obData.focus):' · '+obData.cur+' → '+obData.tar)+'</div>'
     +'<div class="grid grid-cols-3 gap-2 mt-3 text-center"><div class="card2 p-2.5"><div class="font-black text-[14px]">'+dl+'</div><div class="text-[9.5px] muted font-bold">'+t('daysLeft')+'</div></div><div class="card2 p-2.5"><div class="font-black text-[14px]">'+obData.daily+'</div><div class="text-[9.5px] muted font-bold">'+t('perDay')+'</div></div><div class="card2 p-2.5"><div class="font-black text-[14px]">12</div><div class="text-[9.5px] muted font-bold">'+t('weeksWord')+'</div></div></div>'
     +'<div class="text-[12px] muted mt-3 leading-relaxed">'+t('m1t')+' → '+t('m2t')+' → '+t('m3t')+'</div></div>'
     +'<div class="flex gap-2 mt-6"><button class="btn-ghost flex-1" onclick="obGo(-1)">← '+t('backBtn')+'</button><button class="btn flex-1" onclick="finishOb()">🚀 '+t('startBtn2')+'</button></div></div>';
@@ -615,11 +635,13 @@ function renderOb(){
 }
 function finishOb(){
   const editing=!!S.profile;
+  const previousGoal=S.profile&&S.profile.goal;
   const name=(obData.name||'').trim()||'Learner';
   let tar=obData.tar,cur=obData.cur;
-  if(LEVELS.indexOf(tar)<=LEVELS.indexOf(cur))tar=LEVELS[Math.min(LEVELS.length-1,LEVELS.indexOf(cur)+1)];
-  S.profile={name,goal:obData.goal,cur,tar,deadline:obData.deadline<todayKey()?todayKey(addDays(new Date(),84)):obData.deadline,daily:obData.daily,createdAt:editing?S.profile.createdAt:todayKey()};
-  if(!editing){S.tasksDate='';rollover();seedActivity();if(!S.chat.length)S.chat=[{r:'ai',x:t('ai_welcome')}]}
+  if(obData.goal!=='education'&&LEVELS.indexOf(tar)<=LEVELS.indexOf(cur))tar=LEVELS[Math.min(LEVELS.length-1,LEVELS.indexOf(cur)+1)];
+  S.profile={name,goal:obData.goal,focus:obData.focus||'exam',cur,tar,deadline:obData.deadline<todayKey()?todayKey(addDays(new Date(),84)):obData.deadline,daily:obData.daily,createdAt:editing?S.profile.createdAt:todayKey()};
+  if(!editing||previousGoal!==obData.goal){if(previousGoal!==obData.goal){S.completedTotal=0;S.activity={};S.streakCount=0;S.lastDoneDate=''}S.tasksDate='';rollover()}
+  if(!editing&&!S.chat.length)S.chat=[{r:'ai',x:t('ai_welcome')}]
   obOpen=false;save();
   document.getElementById('onboarding').classList.add('hidden');
   document.getElementById('appMain').style.visibility='';document.getElementById('bottomNav').style.visibility='';
