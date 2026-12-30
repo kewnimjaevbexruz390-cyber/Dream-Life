@@ -112,6 +112,30 @@ html.dark .card{background:linear-gradient(145deg,rgba(17,29,49,.98),rgba(12,22,
 #onboarding .selcard.on{background:rgba(255,255,255,.94)!important;border:1.5px solid #d9ae57!important;box-shadow:0 0 0 2px rgba(217,174,87,.18),0 10px 28px rgba(18,58,42,.12)}
 #onboarding .input{background:rgba(255,255,255,.84)!important;border-color:rgba(255,255,255,.75)!important;color:#17392d!important}
 @media(max-width:640px){#onboarding{background-attachment:scroll!important;background-position:center!important}}
+
+/* Main Dream Life dashboard: peaceful meadow glass theme */
+html.dark body{background:linear-gradient(180deg,rgba(8,35,29,.78),rgba(7,26,25,.9)),url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=85") center center/cover fixed!important;color:#f7fff9!important}
+#appMain{position:relative}
+#appMain .card{background:rgba(255,255,255,.82)!important;color:#17392d!important;border:1px solid rgba(255,255,255,.72)!important;backdrop-filter:blur(18px);box-shadow:0 12px 34px rgba(8,38,26,.15)!important}
+#appMain .card .muted{color:#587365!important}
+#appMain .card2{background:rgba(245,251,246,.72)!important;color:#17392d!important;border:1px solid rgba(255,255,255,.62)!important;backdrop-filter:blur(12px)}
+#appMain .card2 .muted{color:#587365!important}
+#appMain .badge{backdrop-filter:blur(8px)}
+header{background:rgba(12,45,34,.48)!important;border-color:rgba(255,255,255,.2)!important;color:#fff!important;backdrop-filter:blur(20px)!important}
+header .iconbtn{background:rgba(255,255,255,.14)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;backdrop-filter:blur(12px)}
+#langSwitch{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.3)!important}
+#bottomNav{background:rgba(12,45,34,.58)!important;border-color:rgba(255,255,255,.22)!important;backdrop-filter:blur(22px)!important}
+#bottomNav .navbtn{color:rgba(255,255,255,.72)!important}
+#bottomNav .navbtn.on{color:#f4d28b!important}
+#bottomNav .navdot{background:#f4d28b!important}
+#appMain .btn,.btn{background:rgba(255,255,255,.14)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.66)!important;box-shadow:0 8px 24px rgba(10,40,28,.15),inset 0 1px rgba(255,255,255,.22)!important;backdrop-filter:blur(14px)}
+#appMain .btn:hover,.btn:hover{background:rgba(255,255,255,.25)!important}
+#appMain .btn-ghost{background:rgba(255,255,255,.2)!important;color:#17392d!important;border-color:rgba(255,255,255,.68)!important;backdrop-filter:blur(12px)}
+#appMain .chip{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.4)}
+#appMain .chip.on{background:rgba(255,255,255,.9)!important;color:#17402f!important;border-color:#e3c17a!important}
+#appMain .bar-wrap{background:rgba(25,72,52,.16)!important}
+#appMain .bar-fill{background:linear-gradient(90deg,#d9ad59,#f0d58e,#70b99a)!important}
+@media(max-width:640px){html.dark body{background-attachment:scroll!important;background-position:center top!important}}
 </style>
 </head>
 <body class="min-h-screen">
@@ -380,7 +404,7 @@ let S;try{S=Object.assign(defaultState(),JSON.parse(localStorage.getItem(KEY)||'
 if(!S.testConfig)S.testConfig={count:5,threshold:70,mode:'daily'};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function t(k){return (I18N[S.lang]&&I18N[S.lang][k])||I18N.en[k]||k}
-function goalName(g){return t('goal_'+g)}
+function goalName(g){return (GOAL_LABELS[g]&&GOAL_LABELS[g][S.lang])||t('goal_'+g)||g}
 function fmtDate(k){return parseKey(k).toLocaleDateString(LOCALE[S.lang],{day:'numeric',month:'short'})}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 
@@ -643,7 +667,7 @@ function renderAI(){
 function openProfile(){
   if(!S.profile)return;
   document.getElementById('profileBody').innerHTML='<div class="flex items-center gap-3"><div class="w-12 h-12 rounded-2xl grid place-items-center text-white font-black text-lg flex-none" style="background:linear-gradient(135deg,#f59e0b,#ec4899)">'+esc(S.profile.name.charAt(0).toUpperCase())+'</div><div class="min-w-0"><div class="font-black text-[16px] truncate">'+esc(S.profile.name)+'</div><div class="text-[11px] muted">'+t('profile')+' · '+fmtDate(S.profile.createdAt)+' → '+fmtDate(S.profile.deadline)+'</div></div></div>'
-  +'<div class="grid grid-cols-3 gap-2 mt-4 text-center"><div class="card2 p-2.5"><div class="font-black text-[13px]">'+S.profile.cur+'→'+S.profile.tar+'</div><div class="text-[9.5px] muted font-bold">'+t('level')+'</div></div><div class="card2 p-2.5"><div class="font-black text-[13px] truncate">'+goalName(S.profile.goal)+'</div><div class="text-[9.5px] muted font-bold">'+t('goalLbl')+'</div></div><div class="card2 p-2.5"><div class="font-black text-[13px]">'+S.profile.daily+' '+t('minShort')+'</div><div class="text-[9.5px] muted font-bold">'+t('dailyLbl')+'</div></div></div>'
+  +'<div class="grid grid-cols-3 gap-2 mt-4 text-center"><div class="card2 p-2.5"><div class="font-black text-[13px]">'+S.profile.cur+'→'+S.profile.tar+'</div><div class="text-[9.5px] muted font-bold">'+t('level')+'</div></div><div class="card2 p-2.5"><div class="font-black text-[13px] truncate">'+goalName(S.profile.goal)+'</div></div><div class="card2 p-2.5"><div class="font-black text-[13px]">'+S.profile.daily+' '+t('minShort')+'</div><div class="text-[9.5px] muted font-bold">'+t('dailyLbl')+'</div></div></div>'
   +'<div class="card2 p-3 mt-3 flex justify-between text-[12.5px]"><span>🔥 '+S.streakCount+' '+t('streak')+'</span><span>✅ '+S.completedTotal+' '+t('tasksWord')+'</span><span>🏁 '+S.testHistory.length+' '+t('nav_test')+'</span></div>'
   +'<button class="btn w-full mt-4" onclick="closeProfile();changeGoal()">'+t('changeGoal')+'</button>'
   +'<button class="w-full mt-2 text-[13px] font-bold text-rose-500 py-2.5 rounded-xl border border-rose-500/30" onclick="resetAll()">'+t('resetBtn')+'</button>'
