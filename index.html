@@ -642,7 +642,7 @@ function openProfile(){
 }
 function closeProfile(){document.getElementById('profileModal').classList.add('hidden')}
 function resetAll(){if(confirm(t('resetConfirm'))){localStorage.removeItem(KEY);location.reload()}}
-function changeGoal(){obStep=0;obData=S.profile?{name:S.profile.name,goal:S.profile.goal,focus:S.profile.focus||'exam',cur:S.profile.cur,tar:S.profile.tar,deadline:S.profile.deadline,daily:S.profile.daily,answers:S.profile.answers||{}}:{name:'',goal:'education',focus:'exam',cur:'A1',tar:'A2',deadline:todayKey(addDays(new Date(),84)),daily:30,answers:{}};obOpen=true;document.getElementById('onboarding').classList.remove('hidden');document.getElementById('appMain').style.visibility='hidden';document.getElementById('bottomNav').style.visibility='hidden';renderOb()}
+function changeGoal(){obStep=0;obData=S.profile?{name:S.profile.name,goal:S.profile.goal,focus:S.profile.focus||'exam',cur:S.profile.cur,tar:S.profile.tar,deadline:S.profile.deadline,daily:S.profile.daily,answers:S.profile.answers||{},experience:S.profile.experience||'beginner'}:{name:'',goal:'education',focus:'exam',cur:'A1',tar:'A2',deadline:todayKey(addDays(new Date(),84)),daily:30,answers:{}};obOpen=true;document.getElementById('onboarding').classList.remove('hidden');document.getElementById('appMain').style.visibility='hidden';document.getElementById('bottomNav').style.visibility='hidden';renderOb()}
 
 /* ════════════════════════ Onboarding ════════════════════════ */
 let obOpen=false,obStep=0;
@@ -661,7 +661,7 @@ function renderOb(){
   }else if(obStep===1){
     const qs=GOAL_QUESTIONS[obData.goal]||GOAL_QUESTIONS.education;
     b.innerHTML='<div class="fade"><div class="text-[23px] font-black text-white">'+goalName(obData.goal)+'</div><p class="text-[13px] text-white/70 mt-1"> '+(S.lang==='ru'?'Ответы помогут составить более подходящий план.':S.lang==='uz'?'Javoblaring shaxsiy reja tuzishga yordam beradi.':'Your answers help shape a more relevant plan.')+'</p>'
-    +qs.map((q,i)=>'<label class="text-[12px] font-bold text-white/85 block mt-5 mb-2">'+(i+1)+'. '+q[['en','ru','uz'].indexOf(S.lang)+1]+'</label><textarea class="input !min-h-[76px] resize-y" placeholder="'+(S.lang==='ru'?'Напиши свой ответ…':S.lang==='uz'?'Javobingni yoz…':'Write your answer…')+'" oninput="obData.answers[\''+obData.goal+'_'+i+'\']=this.value">'+esc(obData.answers[obData.goal+'_'+i]||'')+'</textarea>').join('')
+    +qs.map((q,i)=>'<label class="text-[12px] font-bold text-white/85 block mt-5 mb-2">'+(i+1)+'. '+q[['en','ru','uz'].indexOf(S.lang)]+'</label><textarea class="input !min-h-[76px] resize-y" placeholder="'+(S.lang==='ru'?'Напиши свой ответ…':S.lang==='uz'?'Javobingni yoz…':'Write your answer…')+'" oninput="obData.answers[\''+obData.goal+'_'+i+'\']=this.value">'+esc(obData.answers[obData.goal+'_'+i]||'')+'</textarea>').join('')
     +'<div class="flex gap-2 mt-6"><button class="btn-ghost flex-1" onclick="obGo(-1)">← '+t('backBtn')+'</button><button class="btn flex-1" onclick="obGo(1)">'+t('nextBtn')+' →</button></div></div>';
   }else if(obStep===2){
     const focusOptions=['exam','school','topic','study','reading'];
