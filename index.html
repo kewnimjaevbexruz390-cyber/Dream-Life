@@ -70,6 +70,22 @@ html.dark .qopt{border-color:#2a3d63}
 .qopt.sel{border-color:#6366f1;background:rgba(99,102,241,.12)}
 .qopt.good{border-color:#10b981;background:rgba(16,185,129,.13)}
 .qopt.bad{border-color:#ef4444;background:rgba(239,68,68,.12)}
+/* Dream Life peaceful meadow + translucent controls */
+html.dark body{background:#123b2d;color:#fff}
+#onboarding{background:linear-gradient(180deg,rgba(13,47,43,.22),rgba(9,36,28,.62)),url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=85") center/cover fixed,#245c3f}
+#onboarding:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(9,35,35,.15),rgba(7,27,22,.48));z-index:-1}
+#onboarding .card{background:rgba(255,255,255,.78);backdrop-filter:blur(18px)}
+#onboarding .selcard{background:rgba(255,255,255,.76);border:1px solid rgba(255,255,255,.75);backdrop-filter:blur(12px);color:#16382c}
+#onboarding .selcard .muted{color:#557064}
+#onboarding .selcard.on{background:rgba(255,255,255,.94);border:1.5px solid #d9ae57;box-shadow:0 0 0 2px rgba(217,174,87,.18),0 10px 28px rgba(18,58,42,.12)}
+#onboarding .input{background:rgba(255,255,255,.84);border-color:rgba(255,255,255,.75);color:#17392d}
+#onboarding .muted{color:#587365}
+.btn{background:rgba(255,255,255,.13);color:#fff;border:1.5px solid rgba(255,255,255,.68);box-shadow:0 8px 24px rgba(15,48,34,.16),inset 0 1px rgba(255,255,255,.22);backdrop-filter:blur(14px);font-weight:800}
+.btn:hover{background:rgba(255,255,255,.24);border-color:#f2d18b}
+.btn-ghost{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.48);color:inherit;backdrop-filter:blur(12px)}
+#onboarding .btn-ghost{color:#fff}
+#onboarding .card{color:#17392d}
+@media(max-width:640px){#onboarding{background-position:center;background-attachment:scroll}}
 /* Dream Life visual refresh */
 :root{color-scheme:light}
 body{font-family:Inter,system-ui,sans-serif;letter-spacing:-.012em}
@@ -152,7 +168,7 @@ html.dark .card{background:linear-gradient(145deg,rgba(17,29,49,.98),rgba(12,22,
         <button class="langbtn ob-lang" data-lang="uz" onclick="setLang('uz')">UZ</button>
       </div>
     </div>
-    <div class="flex gap-1.5 mt-6" id="obDots"><div class="h-1.5 flex-1 rounded-full bg-indigo-500"></div><div class="h-1.5 flex-1 rounded-full bg-slate-300 dark:bg-[#223657]"></div><div class="h-1.5 flex-1 rounded-full bg-slate-300 dark:bg-[#223657]"></div></div>
+    <div class="flex gap-1.5 mt-6" id="obDots"><div class="h-1.5 flex-1 rounded-full bg-emerald-400"></div><div class="h-1.5 flex-1 rounded-full bg-white/25"></div><div class="h-1.5 flex-1 rounded-full bg-white/25"></div><div class="h-1.5 flex-1 rounded-full bg-white/25"></div></div>
     <div id="obBody" class="flex-1 mt-5"></div>
   </div>
 </div>
@@ -273,7 +289,34 @@ const LOCALE={en:'en-US',ru:'ru-RU',uz:'uz-UZ'};
 
 /* ════════════════════════ Content data ════════════════════════ */
 const LEVELS=['A0','A1','A2','B1','B2','C1'];
-const GOALS=['education','travel','ielts','work','school','speak'];
+const GOALS=['education','languages','career','technology','finance','personal','productivity','creativity','wellbeing','communication'];
+const GOAL_LABELS={
+ education:{en:'Education',ru:'Образование',uz:'Ta’lim'},languages:{en:'Languages',ru:'Языки',uz:'Tillar'},career:{en:'Career',ru:'Карьера',uz:'Karyera'},technology:{en:'Technology',ru:'Технологии',uz:'Texnologiya'},finance:{en:'Finance',ru:'Финансы',uz:'Moliya'},personal:{en:'Personal Growth',ru:'Личностный рост',uz:'Shaxsiy rivojlanish'},productivity:{en:'Productivity',ru:'Продуктивность',uz:'Samaradorlik'},creativity:{en:'Creativity',ru:'Творчество',uz:'Ijodkorlik'},wellbeing:{en:'Wellbeing',ru:'Благополучие',uz:'Farovonlik'},communication:{en:'Communication',ru:'Общение',uz:'Muloqot'}};
+const GOAL_DESCRIPTIONS={
+ education:{en:'Learn, understand and build strong study habits',ru:'Учиться, понимать и развивать навыки обучения',uz:'O‘rganish va mustahkam ta’lim odatlarini shakllantirish'},
+ languages:{en:'Learn a language and use it with confidence',ru:'Изучать язык и уверенно им пользоваться',uz:'Til o‘rganish va undan ishonch bilan foydalanish'},
+ career:{en:'Explore a profession and grow your skills',ru:'Выбрать направление и развивать навыки',uz:'Kasb yo‘nalishini tanlash va ko‘nikmalarni rivojlantirish'},
+ technology:{en:'Explore digital skills, coding and technology',ru:'Осваивать цифровые навыки и технологии',uz:'Raqamli ko‘nikmalar va texnologiyalarni o‘rganish'},
+ finance:{en:'Build money knowledge and healthy habits',ru:'Развивать финансовые знания и полезные привычки',uz:'Moliyaviy bilim va foydali odatlarni rivojlantirish'},
+ personal:{en:'Build confidence, discipline and self-knowledge',ru:'Развивать уверенность, дисциплину и понимание себя',uz:'Ishonch, intizom va o‘zini anglashni rivojlantirish'},
+ productivity:{en:'Plan your time and make steady progress',ru:'Планировать время и двигаться вперёд',uz:'Vaqtni rejalash va izchil rivojlanish'},
+ creativity:{en:'Develop ideas and creative skills',ru:'Развивать идеи и творческие навыки',uz:'G‘oyalar va ijodiy ko‘nikmalarni rivojlantirish'},
+ wellbeing:{en:'Create balanced routines and recharge',ru:'Создавать сбалансированный ритм жизни',uz:'Muvozanatli kun tartibini shakllantirish'},
+ communication:{en:'Express ideas and connect with people',ru:'Выражать мысли и лучше общаться',uz:'Fikrlarni ifodalash va yaxshiroq muloqot qilish'}};
+const GOAL_QUESTIONS={
+ education:[['What are you studying or hoping to learn?','Что ты сейчас изучаешь или хочешь изучать?','Hozir nimani o‘rganyapsan yoki o‘rganmoqchisan?'],['What feels most difficult right now?','Что сейчас даётся труднее всего?','Hozir senga eng qiyin bo‘layotgan narsa nima?'],['What would you like to be able to do after learning?','Что ты хочешь уметь после обучения?','O‘rganishdan keyin nimalarni qila olishni xohlaysan?']],
+ languages:[['Which language do you want to learn, and why?','Какой язык хочешь изучать и зачем?','Qaysi tilni va nima uchun o‘rganmoqchisan?'],['What is your current experience with this language?','Какой у тебя сейчас опыт с этим языком?','Bu til bo‘yicha hozirgi tajribang qanday?'],['Where would you most like to use the language?','Где ты больше всего хочешь использовать язык?','Tilni ko‘proq qayerda ishlatmoqchisan?']],
+ career:[['Which professions or fields interest you?','Какие профессии или сферы тебе интересны?','Qaysi kasb yoki sohalar senga qiziq?'],['Have you tried any related activities or projects?','Пробовал(а) ли ты похожие занятия или проекты?','Shu yo‘nalishda biror ish yoki loyiha qilib ko‘rganmisan?'],['Which skill would you most like to develop first?','Какой навык ты хотел(а) бы развить первым?','Avval qaysi ko‘nikmani rivojlantirmoqchisan?']],
+ technology:[['Which area interests you: coding, design, AI, or something else?','Что интересует: программирование, дизайн, ИИ или другое?','Qaysi yo‘nalish qiziq: dasturlash, dizayn, AI yoki boshqami?'],['Have you made a website, app, or digital project before?','Создавал(а) ли ты сайт, приложение или цифровой проект?','Oldin sayt, ilova yoki raqamli loyiha yaratganmisan?'],['What device or tools do you usually learn with?','На каком устройстве или с помощью каких инструментов учишься?','Odatda qaysi qurilma yoki vositalarda o‘rganasan?']],
+ finance:[['What would you like to understand better about money?','Что о деньгах ты хотел(а) бы лучше понимать?','Pul haqida nimani yaxshiroq tushunmoqchisan?'],['How familiar are you with budgeting and saving?','Насколько ты знаком(а) с планированием бюджета и накоплениями?','Byudjet rejalash va jamg‘arish haqida qanchalik bilasan?'],['What small financial habit would you like to build?','Какую небольшую финансовую привычку хочешь развить?','Qaysi kichik moliyaviy odatni shakllantirmoqchisan?']],
+ personal:[['What personal quality would you like to strengthen?','Какое личное качество ты хочешь укрепить?','Qaysi shaxsiy fazilatingni rivojlantirmoqchisan?'],['What usually helps you stay motivated?','Что обычно помогает тебе сохранять мотивацию?','Senga motivatsiyani saqlashda nima yordam beradi?'],['What is one change you would feel proud to make?','Какое одно изменение стало бы для тебя поводом гордиться собой?','Qaysi bitta o‘zgarish bilan faxrlangan bo‘larding?']],
+ productivity:[['What do you most want to make time for?','На что ты больше всего хочешь находить время?','Nimaga ko‘proq vaqt ajratmoqchisan?'],['What usually distracts you from your plans?','Что обычно отвлекает тебя от планов?','Rejalaringdan seni odatda nima chalg‘itadi?'],['Which planning style suits you: flexible or structured?','Какой способ планирования тебе подходит: гибкий или чёткий?','Qaysi rejalash usuli mos: erkinmi yoki aniq tartiblimi?']],
+ creativity:[['Which creative activity interests you most?','Какое творческое занятие интересует тебя больше всего?','Qaysi ijodiy mashg‘ulot senga ko‘proq qiziq?'],['Have you tried creating or sharing your own work?','Пробовал(а) ли ты создавать или показывать свои работы?','O‘z ishingni yaratib yoki boshqalarga ko‘rsatib ko‘rganmisan?'],['What would you love to create as a first project?','Что ты хотел(а) бы создать в качестве первого проекта?','Birinchi loyiha sifatida nima yaratishni xohlaysan?']],
+ wellbeing:[['What would make your everyday routine feel more balanced?','Что помогло бы сделать твой распорядок более сбалансированным?','Kundalik tartibingni muvozanatli qilishga nima yordam beradi?'],['Which relaxing activities do you enjoy?','Какие спокойные занятия тебе нравятся?','Qaysi sokin mashg‘ulotlar senga yoqadi?'],['What is one small routine you would like to practise?','Какую небольшую полезную привычку хочешь попробовать?','Qaysi kichik foydali odatni sinab ko‘rmoqchisan?']],
+ communication:[['In which situations would you like to communicate more confidently?','В каких ситуациях ты хочешь общаться увереннее?','Qaysi vaziyatlarda ishonchliroq muloqot qilmoqchisan?'],['What feels hardest: starting, listening, or expressing ideas?','Что сложнее: начать разговор, слушать или выражать мысли?','Qaysi biri qiyinroq: suhbat boshlash, tinglash yoki fikr bildirish?'],['Who would you like to communicate with more easily?','С кем тебе хотелось бы общаться легче?','Kimlar bilan osonroq muloqot qilishni xohlaysan?']]
+};
+function goalName(g){return (GOAL_LABELS[g]&&GOAL_LABELS[g][S.lang])||t('goal_'+g)||g}
+function goalDescription(g){return (GOAL_DESCRIPTIONS[g]&&GOAL_DESCRIPTIONS[g][S.lang])||''}
 const CURRICULUM=[
 ["Daily Routines","Present Simple","Can talk about your day"],["Family & Home","Possessives, articles","Can describe your family"],["Food & Shopping","Countable nouns, some/any","Can order food & shop"],["City & Transport","Prepositions of place","Can ask for directions"],
 ["Past Stories","Past Simple","Can tell what happened"],["Plans & Future","Going to / will","Can talk about plans"],["Work & Study","Present Continuous","Can describe actions now"],["Health & Body","Should / must","Can explain a problem"],
@@ -599,38 +642,44 @@ function openProfile(){
 }
 function closeProfile(){document.getElementById('profileModal').classList.add('hidden')}
 function resetAll(){if(confirm(t('resetConfirm'))){localStorage.removeItem(KEY);location.reload()}}
-function changeGoal(){obStep=0;obData=S.profile?{name:S.profile.name,goal:S.profile.goal,focus:S.profile.focus||'exam',cur:S.profile.cur,tar:S.profile.tar,deadline:S.profile.deadline,daily:S.profile.daily}:{name:'',goal:'education',focus:'exam',cur:'A1',tar:'A2',deadline:todayKey(addDays(new Date(),84)),daily:30};obOpen=true;document.getElementById('onboarding').classList.remove('hidden');document.getElementById('appMain').style.visibility='hidden';document.getElementById('bottomNav').style.visibility='hidden';renderOb()}
+function changeGoal(){obStep=0;obData=S.profile?{name:S.profile.name,goal:S.profile.goal,focus:S.profile.focus||'exam',cur:S.profile.cur,tar:S.profile.tar,deadline:S.profile.deadline,daily:S.profile.daily,answers:S.profile.answers||{}}:{name:'',goal:'education',focus:'exam',cur:'A1',tar:'A2',deadline:todayKey(addDays(new Date(),84)),daily:30,answers:{}};obOpen=true;document.getElementById('onboarding').classList.remove('hidden');document.getElementById('appMain').style.visibility='hidden';document.getElementById('bottomNav').style.visibility='hidden';renderOb()}
 
 /* ════════════════════════ Onboarding ════════════════════════ */
 let obOpen=false,obStep=0;
-let obData={name:'',goal:'education',focus:'exam',cur:'A1',tar:'A2',deadline:todayKey(addDays(new Date(),84)),daily:30};
+let obData={name:'',goal:'education',focus:'exam',cur:'A1',tar:'A2',deadline:todayKey(addDays(new Date(),84)),daily:30,answers:{}};
 function obSet(k,v){obData[k]=v;renderOb()}
-function obGo(d){obStep=Math.min(2,Math.max(0,obStep+d));renderOb()}
+function obGo(d){obStep=Math.min(3,Math.max(0,obStep+d));renderOb()}
 function renderOb(){
   const b=document.getElementById('obBody');syncLangBtns();
-  document.querySelectorAll('#obDots > div').forEach((d,i)=>{d.className='h-1.5 flex-1 rounded-full '+(i<=obStep?'bg-indigo-500':'bg-slate-300 dark:bg-[#223657]')});
+  document.querySelectorAll('#obDots > div').forEach((d,i)=>{d.className='h-1.5 flex-1 rounded-full '+(i<=obStep?'bg-emerald-400':'bg-white/25')});
   if(obStep===0){
-    b.innerHTML='<div class="fade"><div class="text-[24px] font-black leading-tight">'+t('welcome')+'</div><p class="text-[13px] muted mt-1">'+t('welcomeSub')+'</p>'
-    +'<label class="text-[12px] font-bold muted block mt-5 mb-1.5">'+t('yourName')+'</label><input id="obName" class="input" placeholder="'+t('namePh')+'" value="'+esc(obData.name)+'" oninput="obData.name=this.value">'
-    +'<div class="text-[12px] font-bold muted mt-5 mb-2">'+t('chooseGoal')+'</div><div class="grid grid-cols-2 gap-2">'
-    +GOALS.map(g=>'<button class="selcard '+(obData.goal===g?'on':'')+'" onclick="obSet(\'goal\',\''+g+'\')"><div class="font-extrabold text-[14px]">'+t('goal_'+g)+'</div><div class="text-[11px] muted">'+t('goal_'+g+'_d')+'</div></button>').join('')+'</div>'
+    b.innerHTML='<div class="fade"><div class="text-[27px] font-black leading-tight text-white">'+t('welcome')+'</div><p class="text-[13px] text-white/75 mt-2">'+t('welcomeSub')+'</p>'
+    +'<label class="text-[12px] font-bold text-white/75 block mt-5 mb-1.5">'+t('yourName')+'</label><input id="obName" class="input" placeholder="'+t('namePh')+'" value="'+esc(obData.name)+'" oninput="obData.name=this.value">'
+    +'<div class="text-[12px] font-bold text-white/75 mt-5 mb-2">'+t('chooseGoal')+'</div><div class="grid grid-cols-2 gap-2">'
+    +GOALS.map(g=>'<button class="selcard '+(obData.goal===g?'on':'')+'" onclick="obSet(\\'goal\\',\\''+g+'\\')"><div class="font-extrabold text-[14px]">'+goalName(g)+'</div><div class="text-[11px] muted mt-1">'+goalDescription(g)+'</div></button>').join('')+'</div>'
     +'<button class="btn w-full mt-6" onclick="obGo(1)">'+t('nextBtn')+' →</button></div>';
   }else if(obStep===1){
+    const qs=GOAL_QUESTIONS[obData.goal]||GOAL_QUESTIONS.education;
+    b.innerHTML='<div class="fade"><div class="text-[23px] font-black text-white">'+goalName(obData.goal)+'</div><p class="text-[13px] text-white/70 mt-1"> '+(S.lang==='ru'?'Ответы помогут составить более подходящий план.':S.lang==='uz'?'Javoblaring shaxsiy reja tuzishga yordam beradi.':'Your answers help shape a more relevant plan.')+'</p>'
+    +qs.map((q,i)=>'<label class="text-[12px] font-bold text-white/85 block mt-5 mb-2">'+(i+1)+'. '+q[['en','ru','uz'].indexOf(S.lang)+1]+'</label><textarea class="input !min-h-[76px] resize-y" placeholder="'+(S.lang==='ru'?'Напиши свой ответ…':S.lang==='uz'?'Javobingni yoz…':'Write your answer…')+'" oninput="obData.answers[\\''+obData.goal+'_'+i+'\\']=this.value">'+esc(obData.answers[obData.goal+'_'+i]||'')+'</textarea>').join('')
+    +'<div class="flex gap-2 mt-6"><button class="btn-ghost flex-1" onclick="obGo(-1)">← '+t('backBtn')+'</button><button class="btn flex-1" onclick="obGo(1)">'+t('nextBtn')+' →</button></div></div>';
+  }else if(obStep===2){
     const focusOptions=['exam','school','topic','study','reading'];
     const focusFields=obData.goal==='education'
-      ? '<div class="text-[12px] font-bold muted mt-5 mb-2">'+t('eduFocusTitle')+'</div><div class="grid grid-cols-1 gap-2">'+focusOptions.map(x=>'<button class="selcard '+(obData.focus===x?'on':'')+'" onclick="obSet(\'focus\',\''+x+'\')"><div class="font-extrabold text-[13px]">'+t('eduFocus_'+x)+'</div></button>').join('')+'</div>'
-      : '<div class="text-[12px] font-bold muted mt-5 mb-2">'+t('curLevel')+'</div><div class="flex gap-1.5 flex-wrap">'+LEVELS.map(l=>'<button class="chip '+(obData.cur===l?'on':'')+'" onclick="obSet(\'cur\',\''+l+'\')">'+l+'</button>').join('')+'</div><div class="text-[12px] font-bold muted mt-4 mb-2">'+t('tarLevel')+'</div><div class="flex gap-1.5 flex-wrap">'+LEVELS.map(l=>'<button class="chip '+(obData.tar===l?'on':'')+'" onclick="obSet(\'tar\',\''+l+'\')">'+l+'</button>').join('')+'</div>';
-    b.innerHTML='<div class="fade"><div class="text-[22px] font-black">'+(obData.goal==='education'?t('eduFocusTitle'):t('curLevel')+' → '+t('tarLevel'))+'</div>'+focusFields
-    +'<label class="text-[12px] font-bold muted block mt-5 mb-1.5">'+t('deadlineLbl')+'</label><input type="date" class="input" min="'+todayKey()+'" value="'+obData.deadline+'" onchange="obData.deadline=this.value">'
-    +'<div class="text-[12px] font-bold muted mt-5 mb-2">'+t('dailyMins')+'</div><div class="grid grid-cols-4 gap-1.5">'+[15,30,45,60].map(m=>'<button class="chip text-center '+(obData.daily===m?'on':'')+'" onclick="obSet(\'daily\','+m+')">'+m+'</button>').join('')+'</div>'
+      ? '<div class="text-[12px] font-bold text-white/75 mt-5 mb-2">'+t('eduFocusTitle')+'</div><div class="grid grid-cols-1 gap-2">'+focusOptions.map(x=>'<button class="selcard '+(obData.focus===x?'on':'')+'" onclick="obSet(\\'focus\\',\\''+x+'\\')"><div class="font-extrabold text-[13px]">'+t('eduFocus_'+x)+'</div></button>').join('')+'</div>'
+      : '<div class="text-[12px] font-bold text-white/75 mt-5 mb-2">'+(S.lang==='ru'?'Твой опыт сейчас':S.lang==='uz'?'Hozirgi tajribang':'Your current experience')+'</div><div class="grid grid-cols-1 gap-2"><button class="selcard '+(obData.experience==='beginner'?'on':'')+'" onclick="obSet(\\'experience\\',\\'beginner\\')">'+(S.lang==='ru'?'Начинаю с нуля':S.lang==='uz'?'Endi boshlayapman':'I am just starting')+'</button><button class="selcard '+(obData.experience==='some'?'on':'')+'" onclick="obSet(\\'experience\\',\\'some\\')">'+(S.lang==='ru'?'Уже есть небольшой опыт':S.lang==='uz'?'Biroz tajribam bor':'I have some experience')+'</button><button class="selcard '+(obData.experience==='experienced'?'on':'')+'" onclick="obSet(\\'experience\\',\\'experienced\\')">'+(S.lang==='ru'?'Есть хороший опыт':S.lang==='uz'?'Yaxshi tajribam bor':'I have solid experience')+'</button></div>';
+    b.innerHTML='<div class="fade"><div class="text-[22px] font-black text-white">'+(S.lang==='ru'?'Настроим твой план':S.lang==='uz'?'Rejangni moslaymiz':'Set your plan')+'</div>'+focusFields
+    +'<label class="text-[12px] font-bold text-white/75 block mt-5 mb-1.5">'+t('deadlineLbl')+'</label><input type="date" class="input" min="'+todayKey()+'" value="'+obData.deadline+'" onchange="obData.deadline=this.value">'
+    +'<div class="text-[12px] font-bold text-white/75 mt-5 mb-2">'+t('dailyMins')+'</div><div class="grid grid-cols-4 gap-1.5">'+[15,30,45,60].map(m=>'<button class="chip text-center '+(obData.daily===m?'on':'')+'" onclick="obSet(\\'daily\\','+m+')">'+m+'</button>').join('')+'</div>'
     +'<div class="flex gap-2 mt-6"><button class="btn-ghost flex-1" onclick="obGo(-1)">← '+t('backBtn')+'</button><button class="btn flex-1" onclick="obGo(1)">'+t('nextBtn')+' →</button></div></div>';
   }else{
     const dl=Math.max(0,Math.ceil((parseKey(obData.deadline)-parseKey(todayKey()))/86400000));
-    b.innerHTML='<div class="fade"><div class="text-[22px] font-black">'+t('summary')+'</div>'
-    +'<div class="card p-4 mt-4"><div class="text-[18px] font-black">'+goalName(obData.goal)+(obData.goal==='education'?' · '+t('eduFocus_'+obData.focus):' · '+obData.cur+' → '+obData.tar)+'</div>'
-    +'<div class="grid grid-cols-3 gap-2 mt-3 text-center"><div class="card2 p-2.5"><div class="font-black text-[14px]">'+dl+'</div><div class="text-[9.5px] muted font-bold">'+t('daysLeft')+'</div></div><div class="card2 p-2.5"><div class="font-black text-[14px]">'+obData.daily+'</div><div class="text-[9.5px] muted font-bold">'+t('perDay')+'</div></div><div class="card2 p-2.5"><div class="font-black text-[14px]">12</div><div class="text-[9.5px] muted font-bold">'+t('weeksWord')+'</div></div></div>'
-    +'<div class="text-[12px] muted mt-3 leading-relaxed">'+t('m1t')+' → '+t('m2t')+' → '+t('m3t')+'</div></div>'
-    +'<div class="flex gap-2 mt-6"><button class="btn-ghost flex-1" onclick="obGo(-1)">← '+t('backBtn')+'</button><button class="btn flex-1" onclick="finishOb()">🚀 '+t('startBtn2')+'</button></div></div>';
+    const answered=Object.keys(obData.answers||{}).filter(k=>k.startsWith(obData.goal+'_')&&String(obData.answers[k]).trim()).length;
+    b.innerHTML='<div class="fade"><div class="text-[23px] font-black text-white">'+t('summary')+'</div>'
+    +'<div class="card p-4 mt-4"><div class="text-[18px] font-black">'+goalName(obData.goal)+'</div><div class="text-[12px] muted mt-1">'+goalDescription(obData.goal)+'</div>'
+    +'<div class="grid grid-cols-3 gap-2 mt-3 text-center"><div class="card2 p-2.5"><div class="font-black text-[14px]">'+dl+'</div><div class="text-[9.5px] muted font-bold">'+t('daysLeft')+'</div></div><div class="card2 p-2.5"><div class="font-black text-[14px]">'+obData.daily+'</div><div class="text-[9.5px] muted font-bold">'+t('perDay')+'</div></div><div class="card2 p-2.5"><div class="font-black text-[14px]">'+answered+'/3</div><div class="text-[9.5px] muted font-bold">'+(S.lang==='ru'?'Ответов':S.lang==='uz'?'Javoblar':'Answers')+'</div></div></div>'
+    +'<div class="text-[12px] muted mt-3 leading-relaxed">'+(S.lang==='ru'?'Ответы сохранены и будут учитываться в твоём плане.':S.lang==='uz'?'Javoblar saqlandi va rejangda hisobga olinadi.':'Your answers are saved with your plan.')+'</div></div>'
+    +'<div class="flex gap-2 mt-6"><button class="btn-ghost flex-1" onclick="obGo(-1)">← '+t('backBtn')+'</button><button class="btn flex-1" onclick="finishOb()">✦ '+t('startBtn2')+'</button></div></div>';
   }
 }
 function finishOb(){
@@ -639,7 +688,7 @@ function finishOb(){
   const name=(obData.name||'').trim()||'Learner';
   let tar=obData.tar,cur=obData.cur;
   if(obData.goal!=='education'&&LEVELS.indexOf(tar)<=LEVELS.indexOf(cur))tar=LEVELS[Math.min(LEVELS.length-1,LEVELS.indexOf(cur)+1)];
-  S.profile={name,goal:obData.goal,focus:obData.focus||'exam',cur,tar,deadline:obData.deadline<todayKey()?todayKey(addDays(new Date(),84)):obData.deadline,daily:obData.daily,createdAt:editing?S.profile.createdAt:todayKey()};
+  S.profile={name,goal:obData.goal,focus:obData.focus||'exam',cur,tar,deadline:obData.deadline<todayKey()?todayKey(addDays(new Date(),84)):obData.deadline,daily:obData.daily,answers:obData.answers||{},experience:obData.experience||'beginner',createdAt:editing?S.profile.createdAt:todayKey()};
   if(!editing||previousGoal!==obData.goal){if(previousGoal!==obData.goal){S.completedTotal=0;S.activity={};S.streakCount=0;S.lastDoneDate=''}S.tasksDate='';rollover()}
   if(!editing&&!S.chat.length)S.chat=[{r:'ai',x:t('ai_welcome')}]
   obOpen=false;save();
