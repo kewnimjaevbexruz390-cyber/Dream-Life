@@ -846,11 +846,35 @@ function openProfile(){
   +'<div class="card2 p-3 mt-3 flex justify-between text-[12.5px]"><span>🔥 '+S.streakCount+' '+t('streak')+'</span><span>✅ '+S.completedTotal+' '+t('tasksWord')+'</span><span>🏁 '+S.testHistory.length+' '+t('nav_test')+'</span></div>'
   +'<button class="btn w-full mt-4" onclick="closeProfile();changeGoal()">'+t('changeGoal')+'</button>'
   +'<button class="w-full mt-2 text-[13px] font-bold text-rose-500 py-2.5 rounded-xl border border-rose-500/30" onclick="resetAll()">'+t('resetBtn')+'</button>'
+  +'<div class="card2 p-3 mt-3"><div class="text-[12px] font-extrabold">'+(S.lang==='ru'?'Резервная копия данных':S.lang==='uz'?'Ma’lumotlar zaxira nusxasi':'Data backup')+'</div><div class="text-[10px] muted mt-1">'+(S.lang==='ru'?'Сохрани прогресс в файл и перенеси его на другое устройство.':S.lang==='uz'?'Progressni faylga saqla va boshqa qurilmaga ko‘chir.':'Save your progress to a file and move it to another device.')+'</div><div class="grid grid-cols-2 gap-2 mt-2"><button class="btn-ghost !py-2" onclick="downloadBackup()">↓ '+(S.lang==='ru'?'Экспорт':'Export')+'</button><button class="btn-ghost !py-2" onclick="document.getElementById(\'backupInput\').click()">↑ '+(S.lang==='ru'?'Импорт':'Import')+'</button></div><input id="backupInput" type="file" accept="application/json,.json" class="hidden" onchange="importBackup(event)"></div>'
   +'<button class="btn-ghost w-full mt-2" onclick="closeProfile()">'+t('close')+'</button>';
   document.getElementById('profileModal').classList.remove('hidden');
 }
 function closeProfile(){document.getElementById('profileModal').classList.add('hidden')}
 function resetAll(){if(confirm(t('resetConfirm'))){localStorage.removeItem(KEY);location.reload()}}
+
+function downloadBackup(){
+  const payload={app:'Dream Life',version:1,exportedAt:new Date().toISOString(),state:S};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download='dream-life-backup-'+todayKey()+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+function importBackup(event){
+  const file=event.target.files&&event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+      const incoming=data&&data.state;
+      if(data.app!=='Dream Life'||!incoming||typeof incoming!=='object'||!incoming.profile||!Array.isArray(incoming.tasks))throw new Error('invalid');
+      if(!confirm(S.lang==='ru'?'Заменить текущие данные резервной копией?':S.lang==='uz'?'Joriy ma’lumotlar zaxira nusxasi bilan almashtirilsinmi?':'Replace current data with this backup?'))return;
+      S=Object.assign(defaultState(),incoming);save();location.reload();
+    }catch(e){alert(S.lang==='ru'?'Не удалось прочитать резервную копию. Выбери файл Dream Life JSON.':S.lang==='uz'?'Zaxira faylini o‘qib bo‘lmadi. Dream Life JSON faylini tanla.':'Could not read this backup. Choose a valid Dream Life JSON file.')}
+    finally{event.target.value=''}
+  };
+  reader.readAsText(file);
+}
+
 function changeGoal(){obStep=0;obData=S.profile?{name:S.profile.name,goal:S.profile.goal,focus:S.profile.focus||'exam',cur:S.profile.cur,tar:S.profile.tar,deadline:S.profile.deadline,daily:S.profile.daily,answers:S.profile.answers||{},experience:S.profile.experience||'beginner',difficulty:S.profile.difficulty||'balanced',schedule:S.profile.schedule||'morning'}:{name:'',goal:'education',focus:'exam',cur:'A1',tar:'A2',deadline:todayKey(addDays(new Date(),84)),daily:30,difficulty:'balanced',schedule:'morning',answers:{}};obOpen=true;document.getElementById('onboarding').classList.remove('hidden');document.getElementById('appMain').style.visibility='hidden';document.getElementById('bottomNav').style.visibility='hidden';renderOb()}
 
 /* ════════════════════════ Onboarding ════════════════════════ */
