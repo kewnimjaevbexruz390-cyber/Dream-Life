@@ -137,6 +137,55 @@ header .iconbtn{background:rgba(255,255,255,.14)!important;color:#fff!important;
 #appMain .bar-wrap{background:rgba(25,72,52,.16)!important}
 #appMain .bar-fill{background:linear-gradient(90deg,#d9ad59,#f0d58e,#70b99a)!important}
 @media(max-width:640px){html.dark body{background-attachment:scroll!important;background-position:center top!important}}
+
+/* Premium glass controls, tactile 3D press and page transitions */
+.btn,.btn-ghost,.chip,.navbtn,.selcard,.iconbtn,.qopt{
+ transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,background .22s ease,border-color .22s ease,filter .22s ease;
+ transform-style:preserve-3d;
+}
+.btn{
+ position:relative;isolation:isolate;
+ background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.08))!important;
+ border:1px solid rgba(255,255,255,.62)!important;
+ color:inherit!important;
+ backdrop-filter:blur(18px) saturate(155%);
+ -webkit-backdrop-filter:blur(18px) saturate(155%);
+ box-shadow:0 12px 24px rgba(3,35,25,.22),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(255,255,255,.08)!important;
+}
+.btn:before{
+ content:"";position:absolute;inset:1px 1px 52%;border-radius:inherit;
+ background:linear-gradient(180deg,rgba(255,255,255,.2),transparent);
+ pointer-events:none;z-index:-1;
+}
+.btn:hover,.btn-ghost:hover,.chip:hover,.selcard:hover,.iconbtn:hover,.qopt:hover{
+ transform:translateY(-2px);
+ box-shadow:0 12px 24px rgba(4,35,27,.16),inset 0 1px rgba(255,255,255,.35);
+}
+.btn:active,.btn-ghost:active,.chip:active,.navbtn:active,.selcard:active,.iconbtn:active,.qopt:active{
+ transform:translateY(2px) scale(.975);
+ box-shadow:0 3px 8px rgba(4,35,27,.16),inset 0 2px 5px rgba(0,0,0,.12)!important;
+}
+.btn-ghost,.chip,.qopt,.iconbtn{
+ background:rgba(255,255,255,.10);
+ backdrop-filter:blur(14px) saturate(145%);
+ -webkit-backdrop-filter:blur(14px) saturate(145%);
+ border-color:rgba(255,255,255,.36);
+ box-shadow:0 6px 14px rgba(0,0,0,.08),inset 0 1px rgba(255,255,255,.24);
+}
+.chip.on{background:rgba(16,185,129,.26);border-color:rgba(167,243,208,.8);color:inherit;box-shadow:0 7px 18px rgba(16,185,129,.16),inset 0 1px rgba(255,255,255,.4)}
+.navbtn{position:relative}
+.navbtn.on{transform:translateY(-2px);filter:drop-shadow(0 5px 9px rgba(16,185,129,.28))}
+.selcard{backdrop-filter:blur(15px);box-shadow:0 8px 18px rgba(0,0,0,.08),inset 0 1px rgba(255,255,255,.35)}
+.card{transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
+.page-enter{animation:pageIn .42s cubic-bezier(.2,.8,.2,1) both}
+.page-leave{animation:pageOut .18s ease both}
+@keyframes pageIn{from{opacity:0;transform:translateY(13px) scale(.99);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes pageOut{to{opacity:0;transform:translateY(-5px)}}
+.taskrow{animation:taskIn .32s ease both}
+.taskrow:nth-child(2){animation-delay:.035s}.taskrow:nth-child(3){animation-delay:.07s}.taskrow:nth-child(4){animation-delay:.105s}.taskrow:nth-child(5){animation-delay:.14s}
+@keyframes taskIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
 </style>
 </head>
 <body class="min-h-screen">
@@ -390,10 +439,76 @@ const QBANK=[
 {q:"Choose the correct sentence:",o:["She don't like tea.","She doesn't likes tea.","She doesn't like tea.","She not like tea."],a:2,c:"grammar",e:"Doesn't + base verb."},
 {q:"My mother's sister is my…",o:["cousin","aunt","niece","grandmother"],a:1,c:"vocab",e:"Mother's sister = aunt."},
 {q:"___ you help me, please?",o:["Can","Did yesterday","Goes","Has got yesterday"],a:0,c:"grammar",e:"Can you…? is a polite request."}];
+
+const GOAL_TASK_DATA={
+languages:[
+['language_words','vocab',10,'Learn 8 useful words for your chosen language','Выучи 8 полезных слов на выбранном языке','Tanlagan tilingda 8 ta foydali so‘zni o‘rgan'],
+['language_listen','listen',10,'Listen to a short dialogue and note 3 phrases','Послушай короткий диалог и выпиши 3 фразы','Qisqa dialogni tingla va 3 ta iborani yozib ol'],
+['language_speak','speak',10,'Speak for one minute about your day','Расскажи одну минуту о своём дне','Kuning haqida bir daqiqa gapir'],
+['language_read','read',12,'Read a short text and find its main idea','Прочитай короткий текст и найди главную мысль','Qisqa matnni o‘qib, asosiy fikrini top'],
+['language_review','review',8,'Review new words and make 3 sentences','Повтори новые слова и составь 3 предложения','Yangi so‘zlarni takrorla va 3 ta gap tuz']],
+career:[
+['career_explore','read',10,'Explore one profession and list its key skills','Изучи одну профессию и выпиши важные навыки','Bir kasbni o‘rgan va kerakli ko‘nikmalarni yoz'],
+['career_skill','practice',15,'Practise one skill useful for your chosen field','Выдели время на навык, полезный в выбранной сфере','Tanlagan sohang uchun foydali ko‘nikmani mashq qil'],
+['career_project','write',12,'Add one small result to your portfolio','Пополни портфолио одним небольшим результатом','Portfolioyingga bitta kichik natija qo‘sh'],
+['career_reflect','review',8,'Write what you learned and what to improve','Запиши, чему научился и что улучшить','Nimani o‘rganganing va nimani yaxshilashni yoz'],
+['career_next','plan',5,'Choose the next practical career-learning step','Выбери следующий практический шаг в развитии','Kasbiy rivojlanish uchun keyingi amaliy qadamni tanla']],
+technology:[
+['tech_learn','read',10,'Learn one digital or technology concept','Изучи одно понятие из технологий или цифровых навыков','Texnologiya yoki raqamli ko‘nikmaga oid bir tushunchani o‘rgan'],
+['tech_practice','practice',15,'Try a short coding or digital-skills exercise','Выполни небольшое упражнение по программированию или цифровым навыкам','Dasturlash yoki raqamli ko‘nikma bo‘yicha kichik mashq bajar'],
+['tech_build','write',12,'Create or improve one tiny project feature','Kichik loyihangning bir qismini yarat yoki yaxshila','Kichik loyihangning bir qismini yarat yoki yaxshila'],
+['tech_explain','speak',8,'Explain a technology idea in simple words','Объясни одну технологическую идею простыми словами','Bir texnologik g‘oyani sodda so‘zlar bilan tushuntir'],
+['tech_review','review',8,'Review what worked and note one question','Что получилось, повтори и запиши один вопрос','Nima yaxshi chiqqanini ko‘rib, bitta savol yoz']],
+finance:[
+['finance_learn','read',10,'Learn one basic money concept','Изучи одно базовое понятие о деньгах','Pulga oid bitta asosiy tushunchani o‘rgan'],
+['finance_track','write',10,'Record a sample weekly budget or spending plan','Составь пример недельного бюджета или плана расходов','Haftalik budjet yoki xarajat rejasini namunaviy tuz'],
+['finance_compare','practice',12,'Compare two prices and calculate the difference','Сравни две цены и посчитай разницу','Ikki narxni solishtir va farqini hisobla'],
+['finance_goal','plan',8,'Set one realistic savings or learning goal','Поставь одну реалистичную цель накопления или обучения','Jamg‘arish yoki o‘rganish bo‘yicha bitta real maqsad qo‘y'],
+['finance_review','review',8,'Review your plan and note one improvement','Проверь план и запиши одно улучшение','Rejangni ko‘rib chiq va bitta yaxshilash yo‘lini yoz']],
+personal:[
+['personal_reflect','write',10,'Write about one strength you used today','Запиши одно качество, которое сегодня проявил','Bugun namoyon qilgan bitta kuchli jihatingni yoz'],
+['personal_read','read',10,'Read a short section about personal growth','Прочитай небольшой материал о личном развитии','Shaxsiy rivojlanish haqida qisqa matn o‘qi'],
+['personal_practice','practice',12,'Practise one small habit you want to build','Потренируй одну небольшую полезную привычку','Shakllantirmoqchi bo‘lgan bitta kichik odatni mashq qil'],
+['personal_step','plan',8,'Choose one manageable next step','Выбери один посильный следующий шаг','Bajarish mumkin bo‘lgan keyingi bitta qadamni tanla'],
+['personal_review','review',8,'Reflect on what went well and what you learned','Подумай, что получилось и чему ты научился','Nima yaxshi chiqqani va nimani o‘rganganingni tahlil qil']],
+productivity:[
+['prod_plan','plan',8,'Choose your three most important priorities','Выбери три самые важные задачи','Eng muhim uchta vazifani tanla'],
+['prod_focus','practice',15,'Work on one priority without distractions','Bitta muhim vazifa ustida chalg‘imasdan ishlagin','Bitta muhim vazifa ustida chalg‘imasdan ishlagin'],
+['prod_break','review',5,'Take a short screen-free reset break','Сделай короткий перерыв без экрана','Ekransiz qisqa tanaffus qil'],
+['prod_organize','write',10,'Organize your workspace or study materials','Наведи порядок на рабочем месте или в учебных материалах','Ish joying yoki o‘quv materiallaringni tartibga sol'],
+['prod_reflect','review',8,'Review your progress and plan tomorrow','Оцени прогресс и наметь план на завтра','Rivojlanishingni bahola va ertangi kunni rejalashtir']],
+creativity:[
+['creative_ideas','write',10,'Write down five ideas without judging them','Запиши пять идей, не оценивая их','Baholamasdan beshta g‘oyani yoz'],
+['creative_study','read',10,'Explore one creative technique or example','Изучи один творческий приём или пример','Bitta ijodiy usul yoki namunani o‘rgan'],
+['creative_make','practice',15,'Make a small sketch, draft or creative sample','Создай небольшой набросок, черновик или творческую работу','Kichik eskiz, qoralama yoki ijodiy ish yarat'],
+['creative_share','speak',8,'Describe the idea behind your creation','Ijoding ortidagi g‘oyani tushuntir','Ijoding ortidagi g‘oyani tushuntir'],
+['creative_review','review',8,'Review your work and note one new possibility','Оцени работу и запиши одну новую возможность','Ishingni ko‘rib chiq va yangi imkoniyatni yoz']],
+wellbeing:[
+['wellbeing_pause','review',5,'Take a calm pause and notice how you feel','Сделай спокойную паузу и прислушайся к себе','Tinch tanaffus qil va o‘zingni qanday his qilayotganingni sez'],
+['wellbeing_move','practice',10,'Choose a comfortable movement or stretch break','Выбери комфортную разминку или лёгкую прогулку','O‘zingga qulay yengil harakat yoki sayrni tanla'],
+['wellbeing_read','read',10,'Learn one idea about rest or healthy routines','Узнай один полезный принцип отдыха или режима','Dam olish yoki sog‘lom kun tartibi haqida bir fikrni o‘rgan'],
+['wellbeing_plan','plan',8,'Plan a balanced break in your day','Запланируй сбалансированный перерыв в течение дня','Kuning davomida muvozanatli tanaffusni rejalashtir'],
+['wellbeing_reflect','write',8,'Write one thing that helped you feel settled','Запиши, что помогло тебе почувствовать спокойствие','Senga xotirjamlik bergan bir narsani yoz']],
+communication:[
+['comm_listen','listen',10,'Listen carefully and note the speaker’s main point','Внимательно выслушай и запиши главную мысль','Diqqat bilan tingla va asosiy fikrni yoz'],
+['comm_speak','speak',10,'Explain one idea clearly in your own words','Чётко объясни одну мысль своими словами','Bir fikrni o‘z so‘zlaring bilan aniq tushuntir'],
+['comm_questions','practice',10,'Prepare three thoughtful questions','Подготовь три содержательных вопроса','Mazmunli uchta savol tayyorla'],
+['comm_write','write',10,'Write a clear and respectful short message','Напиши короткое, ясное и уважительное сообщение','Qisqa, aniq va hurmatli xabar yoz'],
+['comm_reflect','review',8,'Reflect on one conversation and what you learned','Вспомни один разговор и чему он тебя научил','Bir suhbatni va undan nimani o‘rganganingni tahlil qil']]
+};
+function goalTaskPool(goal){
+ const rows=GOAL_TASK_DATA[goal]||GOAL_TASK_DATA.languages;
+ return rows.map(([id,type,mins,en,ru,uz])=>({id,type,mins,label:{en,ru,uz}}));
+}
+function taskLabel(task){
+ const item=task&&goalTaskPool(S.profile&&S.profile.goal).find(x=>x.id===task.id);
+ return item?(item.label[S.lang]||item.label.en):t('task_'+(task&&task.id));
+}
+
 const TASKPOOL=[
 {id:'vocab',mins:10,type:'vocab'},{id:'grammar',mins:15,type:'grammar'},{id:'listen',mins:10,type:'listen'},{id:'speak',mins:10,type:'speak'},{id:'read',mins:12,type:'read'},{id:'write',mins:12,type:'write'},{id:'review',mins:8,type:'review'}];
 const EDU_TASKPOOL=[{id:'edu_read',mins:10,type:'read'},{id:'edu_practice',mins:15,type:'grammar'},{id:'edu_notes',mins:10,type:'write'},{id:'edu_recall',mins:8,type:'review'},{id:'edu_focus',mins:15,type:'vocab'},{id:'edu_explain',mins:10,type:'speak'},{id:'edu_plan',mins:5,type:'write'}];
-function activeTaskPool(){return S.profile&&S.profile.goal==='education'?EDU_TASKPOOL:TASKPOOL}
+function activeTaskPool(){const goal=S.profile&&S.profile.goal;if(goal==='education')return EDU_TASKPOOL;if(goal&&GOAL_TASK_DATA[goal])return goalTaskPool(goal);return TASKPOOL}
 const WORKLOAD_N={low:3,normal:5,extra:7};
 
 /* ════════════════════════ State ════════════════════════ */
@@ -402,7 +517,7 @@ const ENV_PROXY=(window.PATHFINDER_ENV.BACKEND_PROXY_URL||window.PATHFINDER_ENV.
 function todayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function parseKey(k){const p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
 function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
-function defaultState(){return{lang:'en',translateLang:'',theme:'dark',profile:null,page:'dashboard',workload:'normal',taskFilter:'all',planFilter:'all',tasks:[],tasksDate:'',activity:{},streakCount:0,lastDoneDate:'',completedTotal:0,scene:'classroom',lessonId:'present',lessonStep:0,aiMode:'tutor',practiceTurn:0,chat:[],proxy:ENV_PROXY||'',testConfig:{count:5,threshold:70,mode:'daily'},testSession:null,testResult:null,testHistory:[],savedAt:''}}
+function defaultState(){return{lang:'en',translateLang:'',theme:'dark',profile:null,page:'dashboard',workload:'normal',taskFilter:'all',planFilter:'all',tasks:[],tasksGoal:'',tasksDate:'',activity:{},streakCount:0,lastDoneDate:'',completedTotal:0,scene:'classroom',lessonId:'present',lessonStep:0,aiMode:'tutor',practiceTurn:0,chat:[],proxy:ENV_PROXY||'',testConfig:{count:5,threshold:70,mode:'daily'},testSession:null,testResult:null,testHistory:[],savedAt:''}}
 let S;try{S=Object.assign(defaultState(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=defaultState()}
 if(!S.testConfig)S.testConfig={count:5,threshold:70,mode:'daily'};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -425,11 +540,12 @@ function buildDailyTasks(){
 }
 function makeTasks(){
   const done=S.tasks.filter(x=>x.done);
-  const fresh=buildDailyTasks();
+  const fresh=buildDailyTasks();S.tasksGoal=S.profile&&S.profile.goal||'';
   return fresh.map(x=>{const old=done.find(d=>d.id===x.id);return old?{...x,done:true}:x});
 }
 function rollover(){
-  if(S.tasksDate!==todayKey()){S.tasksDate=todayKey();S.tasks=buildDailyTasks();save()}
+  const goal=S.profile&&S.profile.goal||'';
+  if(S.tasksDate!==todayKey()||S.tasksGoal!==goal){S.tasksDate=todayKey();S.tasksGoal=goal;S.tasks=buildDailyTasks();save()}
 }
 function milestoneDates(){
   if(!S.profile)return [];
@@ -483,7 +599,7 @@ function renderNotifs(){document.getElementById('notifPanel').innerHTML='<div cl
 function syncAvatar(){const b=document.getElementById('avatarBtn');b.textContent=S.profile?S.profile.name.trim().charAt(0).toUpperCase():'?'}
 
 /* ════════════════════════ Navigation ════════════════════════ */
-function goPage(p){S.page=p;save();['dashboard','plan','class','today','test','ai'].forEach(x=>document.getElementById('page-'+x).classList.toggle('hidden',x!==p));document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===p));window.scrollTo({top:0});renderAll()}
+function goPage(p){const old=document.getElementById('page-'+S.page);if(old)old.classList.add('page-leave');S.page=p;save();['dashboard','plan','class','today','test','ai'].forEach(x=>{const el=document.getElementById('page-'+x);el.classList.toggle('hidden',x!==p);if(x===p){el.classList.remove('page-enter');void el.offsetWidth;el.classList.add('page-enter')}});document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===p));window.scrollTo({top:0,behavior:'smooth'});renderAll()}
 function renderAll(){syncLangBtns();syncAvatar();renderDashboard();renderPlan();renderClass();renderToday();renderTest();renderAI()}
 
 /* ════════════════════════ Dashboard ════════════════════════ */
@@ -568,7 +684,7 @@ function toggleTask(id){
 function renderToday(){
   const el=document.getElementById('page-today');if(!S.profile){el.innerHTML='';return}
   const list=S.tasks.filter(x=>S.taskFilter==='all'?true:S.taskFilter==='done'?x.done:!x.done);
-  const rows=list.length?list.map(x=>'<label class="taskrow card !rounded-2xl cursor-pointer"><input type="checkbox" class="cb" '+(x.done?'checked':'')+' onchange="toggleTask(\''+x.id+'\')"><div class="flex-1 min-w-0"><div class="text-[13.5px] font-bold leading-snug '+(x.done?'line-through opacity-50':'')+'">'+t('task_'+x.id)+'</div><div class="text-[11px] muted">'+t('type_'+x.type)+' · '+x.mins+' '+t('minShort')+'</div></div><span class="badge '+(x.done?'bg-emerald-500/15 text-emerald-500':'bg-amber-500/15 text-amber-600 dark:text-amber-300')+'">'+(x.done?t('status_done'):t('status_active'))+'</span></label>').join('')
+  const rows=list.length?list.map(x=>'<label class="taskrow card !rounded-2xl cursor-pointer"><input type="checkbox" class="cb" '+(x.done?'checked':'')+' onchange="toggleTask(\''+x.id+'\')"><div class="flex-1 min-w-0"><div class="text-[13.5px] font-bold leading-snug '+(x.done?'line-through opacity-50':'')+'">'+taskLabel(x)+'</div><div class="text-[11px] muted">'+t('type_'+x.type)+' · '+x.mins+' '+t('minShort')+'</div></div><span class="badge '+(x.done?'bg-emerald-500/15 text-emerald-500':'bg-amber-500/15 text-amber-600 dark:text-amber-300')+'">'+(x.done?t('status_done'):t('status_active'))+'</span></label>').join('')
   :'<div class="card p-5 text-center muted text-[13px]">'+t('emptyTasks')+'</div>';
   el.innerHTML='<div class="fade"><div class="text-[20px] font-black">'+t('todayTitle')+'</div><div class="text-[12px] muted">'+t('planForToday')+' · '+new Date().toLocaleDateString(LOCALE[S.lang],{day:'numeric',month:'long'})+'</div>'
   +'<div class="card p-4 mt-3"><div class="flex justify-between text-[12px] font-bold"><span>'+todayDonePct()+'% '+t('doneOf')+'</span><span class="muted">'+S.tasks.filter(x=>x.done).length+'/'+S.tasks.length+' '+t('tasksWord')+'</span></div><div class="bar-wrap mt-2"><div class="bar-fill" style="width:'+todayDonePct()+'%"></div></div>'
