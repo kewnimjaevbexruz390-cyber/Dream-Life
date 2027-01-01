@@ -599,7 +599,7 @@ function renderNotifs(){document.getElementById('notifPanel').innerHTML='<div cl
 function syncAvatar(){const b=document.getElementById('avatarBtn');b.textContent=S.profile?S.profile.name.trim().charAt(0).toUpperCase():'?'}
 
 /* ════════════════════════ Navigation ════════════════════════ */
-function goPage(p){const old=document.getElementById('page-'+S.page);if(old)old.classList.add('page-leave');S.page=p;save();['dashboard','plan','class','today','test','ai'].forEach(x=>{const el=document.getElementById('page-'+x);el.classList.toggle('hidden',x!==p);if(x===p){el.classList.remove('page-enter');void el.offsetWidth;el.classList.add('page-enter')}});document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===p));window.scrollTo({top:0,behavior:'smooth'});renderAll()}
+function goPage(p){const previous=S.page;const old=document.getElementById('page-'+previous);const target=document.getElementById('page-'+p);document.querySelectorAll('[id^="page-"]').forEach(el=>el.classList.remove('page-leave'));if(old&&old!==target){old.classList.add('page-leave');setTimeout(()=>old.classList.remove('page-leave'),220)}S.page=p;save();['dashboard','plan','class','today','test','ai'].forEach(x=>{const el=document.getElementById('page-'+x);el.classList.toggle('hidden',x!==p);if(x===p){el.classList.remove('page-leave','page-enter');void el.offsetWidth;el.classList.add('page-enter')}});document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===p));window.scrollTo({top:0,behavior:'smooth'});renderAll()}
 function renderAll(){syncLangBtns();syncAvatar();renderDashboard();renderPlan();renderClass();renderToday();renderTest();renderAI()}
 
 /* ════════════════════════ Dashboard ════════════════════════ */
