@@ -412,14 +412,31 @@ function fmtDate(k){return parseKey(k).toLocaleDateString(LOCALE[S.lang],{day:'n
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 
 /* daily rollover + task generation */
+function buildDailyTasks(){
+  const pool=activeTaskPool();
+  const count=Math.min(WORKLOAD_N[S.workload]||5,pool.length);
+  const chosen=pool.slice(0,count);
+  const target=Math.max(count*5,Number(S.profile&&S.profile.daily)||30);
+  const base=chosen.reduce((sum,p)=>sum+p.mins,0)||1;
+  const factor=S.profile&&S.profile.difficulty==='gentle'?0.9:S.profile&&S.profile.difficulty==='ambitious'?1.1:1;
+  let mins=chosen.map(p=>Math.max(5,Math.round((p.mins/base)*target*factor/5)*5));
+  const total=mins.reduce((a,b)=>a+b,0);mins[mins.length-1]=Math.max(5,mins[mins.length-1]+(Math.round((target*factor-total)/5)*5));
+  return chosen.map((p,i)=>({id:p.id,mins:mins[i],type:p.type,done:false}));
+}
 function makeTasks(){
-  const n=WORKLOAD_N[S.workload]||5;const done=S.tasks.filter(x=>x.done);
-  const items=done.slice();
-  for(const p of activeTaskPool()){if(items.length>=n)break;if(!items.find(x=>x.id===p.id))items.push({id:p.id,mins:p.mins,type:p.type,done:false})}
-  return items.slice(0,Math.max(n,items.length));
+  const done=S.tasks.filter(x=>x.done);
+  const fresh=buildDailyTasks();
+  return fresh.map(x=>{const old=done.find(d=>d.id===x.id);return old?{...x,done:true}:x});
 }
 function rollover(){
-  if(S.tasksDate!==todayKey()){S.tasksDate=todayKey();S.tasks=activeTaskPool().slice(0,WORKLOAD_N[S.workload]).map(p=>({id:p.id,mins:p.mins,type:p.type,done:false}));save()}
+  if(S.tasksDate!==todayKey()){S.tasksDate=todayKey();S.tasks=buildDailyTasks();save()}
+}
+function milestoneDates(){
+  if(!S.profile)return [];
+  const start=parseKey(S.profile.createdAt||todayKey());
+  const end=parseKey(S.profile.deadline||todayKey());
+  const span=Math.max(1,Math.ceil((end-start)/86400000));
+  return [25,50,75,100].map((pct,i)=>({pct,date:todayKey(addDays(start,Math.max(1,Math.round(span*pct/100)))),label:i+1}));
 }
 function seedActivity(){
   const vals=[25,35,15,40,20,30];
@@ -480,8 +497,8 @@ function renderDashboard(){
   for(let i=0;i<7;i++){const d=addDays(mon,i);const v=S.activity[todayKey(d)]||0;const isT=todayKey(d)===todayKey();
     bars+='<div class="flex-1 flex flex-col items-center gap-1.5"><div class="text-[10px] font-bold '+(isT?'text-cyan-500':'muted')+'">'+v+'</div><div class="w-full flex items-end justify-center" style="height:74px"><div class="bar w-[70%] max-w-[26px]" style="height:'+Math.max(6,Math.round(v/max*100))+'%"></div></div><div class="text-[10px] font-bold '+(isT?'text-cyan-500':'muted')+'">'+d.toLocaleDateString(LOCALE[S.lang],{weekday:'short'}).slice(0,3)+'</div></div>'}
   const cw=curWeekIdx();
-  const mile=[0,1,2].map(m=>{const st=cw>= (m+1)*4?'done':cw>=m*4?'active':'locked';const mp=st==='done'?100:st==='active'?Math.round(((cw-m*4)/4)*100+(100/4)*(todayDonePct()/100)):0;
-    return '<div class="flex items-center gap-3 py-3 border-t border-slate-100 dark:border-[#1d2c49] first:border-0"><div class="w-9 h-9 rounded-xl grid place-items-center text-sm flex-none '+(st==='done'?'bg-emerald-500/15 text-emerald-500':st==='active'?'bg-indigo-500/15 text-indigo-400':'bg-slate-500/10 muted')+'">'+(st==='done'?'✓':st==='active'?'▶':'🔒')+'</div><div class="flex-1 min-w-0"><div class="text-[13px] font-bold truncate">'+t('month')+' '+(m+1)+' · '+(S.profile.goal==='education'?t('eduMonth'+(m+1)+'t'):t('m'+(m+1)+'t'))+'</div><div class="text-[11px] muted truncate">'+(S.profile.goal==='education'?t('eduMonth'+(m+1)+'d'):t('m'+(m+1)+'d'))+'</div><div class="bar-wrap mt-1.5" style="height:6px"><div class="bar-fill" style="width:'+mp+'%"></div></div></div><span class="badge '+(st==='done'?'bg-emerald-500/15 text-emerald-500':st==='active'?'bg-indigo-500/15 text-indigo-400':'bg-slate-500/10 muted')+'">'+t('status_'+st)+'</span></div>'}).join('');
+  const miles=milestoneDates();
+  const mile=miles.map((m,i)=>{const st=prog>=m.pct?'done':(i===0||prog>=miles[i-1].pct)?'active':'locked';const mp=Math.min(100,Math.round(prog/m.pct*100));const title=[S.lang==='ru'?'Старт и первые привычки':S.lang==='uz'?'Boshlash va ilk odatlar':'Start & build a routine',S.lang==='ru'?'Уверенный прогресс':S.lang==='uz'?'Barqaror rivojlanish':'Build consistency',S.lang==='ru'?'Практика и закрепление':S.lang==='uz'?'Mashq va mustahkamlash':'Practice & strengthen',S.lang==='ru'?'Достижение цели':S.lang==='uz'?'Maqsadga erishish':'Reach your goal'][i];return '<div class="flex items-center gap-3 py-3 border-t border-slate-100 dark:border-[#1d2c49] first:border-0"><div class="w-9 h-9 rounded-xl grid place-items-center text-sm flex-none '+(st==='done'?'bg-emerald-500/15 text-emerald-500':st==='active'?'bg-indigo-500/15 text-indigo-400':'bg-slate-500/10 muted')+'">'+(st==='done'?'✓':st==='active'?'▶':'🔒')+'</div><div class="flex-1 min-w-0"><div class="text-[13px] font-bold truncate">'+title+'</div><div class="text-[11px] muted">'+t('deadlineLbl')+': '+fmtDate(m.date)+' · '+m.pct+'%</div><div class="bar-wrap mt-1.5" style="height:6px"><div class="bar-fill" style="width:'+mp+'%"></div></div></div><span class="badge '+(st==='done'?'bg-emerald-500/15 text-emerald-500':st==='active'?'bg-indigo-500/15 text-indigo-400':'bg-slate-500/10 muted')+'">'+t('status_'+st)+'</span></div>'}).join('');
   el.innerHTML='<div class="fade">'
   +'<div class="flex items-end justify-between gap-2"><div class="min-w-0"><div class="text-[22px] font-black leading-tight truncate">'+greet+', '+esc(S.profile.name.split(' ')[0])+' 👋</div><div class="text-[12px] muted capitalize">'+new Date().toLocaleDateString(LOCALE[S.lang],{weekday:'long',day:'numeric',month:'long'})+'</div></div>'
   +'<div class="card2 px-3 py-2 text-center flex-none"><div class="text-[17px] font-black text-orange-500 leading-none">🔥 '+S.streakCount+'</div><div class="text-[9.5px] muted font-bold mt-0.5">'+t('streak')+'</div></div></div>'
@@ -494,6 +511,7 @@ function renderDashboard(){
   +'<div class="grid grid-cols-2 gap-3 mt-3"><button class="card p-3.5 text-left" onclick="goPage(\'class\')"><img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&q=80" class="w-10 h-10 rounded-full object-cover mb-2" alt=""><div class="font-extrabold text-[14px]">'+t('quickClass')+'</div><div class="text-[11px] muted truncate">'+t('quickClassSub')+'</div><div class="text-[11px] font-bold text-indigo-500 mt-1">'+LESSONS[S.lessonId].name+' →</div></button>'
   +'<button class="card p-3.5 text-left" onclick="goPage(\'today\')"><div class="text-[22px] mb-1">✅</div><div class="font-extrabold text-[14px]">'+t('quickToday')+'</div><div class="text-[11px] muted">'+done+'/'+S.tasks.length+' · '+todayDonePct()+'% '+t('doneOf')+'</div><div class="bar-wrap mt-2" style="height:6px"><div class="bar-fill" style="width:'+todayDonePct()+'%"></div></div></button></div>'
   +'<div class="card p-4 mt-3"><div class="font-extrabold text-[14px] mb-1">'+t('milestones')+'</div>'+mile+'</div>'
+  +'<div class="card p-4 mt-3"><div class="font-extrabold text-[14px]">'+(S.lang==='ru'?'Параметры плана':S.lang==='uz'?'Reja sozlamalari':'Plan settings')+'</div><div class="grid grid-cols-3 gap-2 mt-3 text-center"><div class="card2 p-2"><div class="font-black text-[13px]">'+S.profile.daily+' '+t('minShort')+'</div><div class="text-[10px] muted">'+t('dailyLbl')+'</div></div><div class="card2 p-2"><div class="font-black text-[13px]">'+(S.profile.difficulty==='gentle'?(S.lang==='ru'?'Мягкий':S.lang==='uz'?'Yengil':'Gentle'):S.profile.difficulty==='ambitious'?(S.lang==='ru'?'Интенсивный':S.lang==='uz'?'Jadal':'Ambitious'):(S.lang==='ru'?'Баланс':S.lang==='uz'?'Muvozanat':'Balanced'))+'</div><div class="text-[10px] muted">'+(S.lang==='ru'?'Темп':S.lang==='uz'?'Sur’at':'Pace')+'</div></div><div class="card2 p-2"><div class="font-black text-[13px]">'+(S.profile.schedule==='morning'?(S.lang==='ru'?'Утро':S.lang==='uz'?'Ertalab':'Morning'):S.profile.schedule==='afternoon'?(S.lang==='ru'?'День':S.lang==='uz'?'Kunduzi':'Afternoon'):(S.lang==='ru'?'Вечер':S.lang==='uz'?'Kechqurun':'Evening'))+'</div><div class="text-[10px] muted">'+(S.lang==='ru'?'Время':S.lang==='uz'?'Vaqt':'Time')+'</div></div></div><button class="btn w-full mt-3" onclick="changeGoal()">'+(S.lang==='ru'?'Изменить настройки плана':S.lang==='uz'?'Reja sozlamalarini o‘zgartirish':'Adjust plan settings')+'</button></div>'
   +'<div class="card p-4 mt-3"><div class="flex justify-between items-center"><div class="font-extrabold text-[14px]">'+t('weeklyActivity')+'</div><span class="badge bg-cyan-500/15 text-cyan-600 dark:text-cyan-300">'+t('minShort')+'</span></div><div class="flex gap-1.5 mt-3 items-end">'+bars+'</div></div>'
   +'</div>';
 }
@@ -698,11 +716,11 @@ function openProfile(){
 }
 function closeProfile(){document.getElementById('profileModal').classList.add('hidden')}
 function resetAll(){if(confirm(t('resetConfirm'))){localStorage.removeItem(KEY);location.reload()}}
-function changeGoal(){obStep=0;obData=S.profile?{name:S.profile.name,goal:S.profile.goal,focus:S.profile.focus||'exam',cur:S.profile.cur,tar:S.profile.tar,deadline:S.profile.deadline,daily:S.profile.daily,answers:S.profile.answers||{},experience:S.profile.experience||'beginner'}:{name:'',goal:'education',focus:'exam',cur:'A1',tar:'A2',deadline:todayKey(addDays(new Date(),84)),daily:30,answers:{}};obOpen=true;document.getElementById('onboarding').classList.remove('hidden');document.getElementById('appMain').style.visibility='hidden';document.getElementById('bottomNav').style.visibility='hidden';renderOb()}
+function changeGoal(){obStep=0;obData=S.profile?{name:S.profile.name,goal:S.profile.goal,focus:S.profile.focus||'exam',cur:S.profile.cur,tar:S.profile.tar,deadline:S.profile.deadline,daily:S.profile.daily,answers:S.profile.answers||{},experience:S.profile.experience||'beginner',difficulty:S.profile.difficulty||'balanced',schedule:S.profile.schedule||'morning'}:{name:'',goal:'education',focus:'exam',cur:'A1',tar:'A2',deadline:todayKey(addDays(new Date(),84)),daily:30,difficulty:'balanced',schedule:'morning',answers:{}};obOpen=true;document.getElementById('onboarding').classList.remove('hidden');document.getElementById('appMain').style.visibility='hidden';document.getElementById('bottomNav').style.visibility='hidden';renderOb()}
 
 /* ════════════════════════ Onboarding ════════════════════════ */
 let obOpen=false,obStep=0;
-let obData={name:'',goal:'education',focus:'exam',cur:'A1',tar:'A2',deadline:todayKey(addDays(new Date(),84)),daily:30,answers:{}};
+let obData={name:'',goal:'education',focus:'exam',cur:'A1',tar:'A2',deadline:todayKey(addDays(new Date(),84)),daily:30,difficulty:'balanced',schedule:'morning',answers:{}};
 function obSet(k,v){obData[k]=v;renderOb()}
 function obGo(d){obStep=Math.min(3,Math.max(0,obStep+d));renderOb()}
 function renderOb(){
@@ -725,6 +743,8 @@ function renderOb(){
       ? '<div class="text-[12px] font-bold text-white/75 mt-5 mb-2">'+t('eduFocusTitle')+'</div><div class="grid grid-cols-1 gap-2">'+focusOptions.map(x=>'<button class="selcard '+(obData.focus===x?'on':'')+'" onclick="obSet(\'focus\',\''+x+'\')"><div class="font-extrabold text-[13px]">'+t('eduFocus_'+x)+'</div></button>').join('')+'</div>'
       : '<div class="text-[12px] font-bold text-white/75 mt-5 mb-2">'+(S.lang==='ru'?'Твой опыт сейчас':S.lang==='uz'?'Hozirgi tajribang':'Your current experience')+'</div><div class="grid grid-cols-1 gap-2"><button class="selcard '+(obData.experience==='beginner'?'on':'')+'" onclick="obSet(\'experience\',\'beginner\')">'+(S.lang==='ru'?'Начинаю с нуля':S.lang==='uz'?'Endi boshlayapman':'I am just starting')+'</button><button class="selcard '+(obData.experience==='some'?'on':'')+'" onclick="obSet(\'experience\',\'some\')">'+(S.lang==='ru'?'Уже есть небольшой опыт':S.lang==='uz'?'Biroz tajribam bor':'I have some experience')+'</button><button class="selcard '+(obData.experience==='experienced'?'on':'')+'" onclick="obSet(\'experience\',\'experienced\')">'+(S.lang==='ru'?'Есть хороший опыт':S.lang==='uz'?'Yaxshi tajribam bor':'I have solid experience')+'</button></div>';
     b.innerHTML='<div class="fade"><div class="text-[22px] font-black text-white">'+(S.lang==='ru'?'Настроим твой план':S.lang==='uz'?'Rejangni moslaymiz':'Set your plan')+'</div>'+focusFields
+    +'<div class="text-[12px] font-bold text-white/75 mt-5 mb-2">'+(S.lang==='ru'?'Интенсивность плана':S.lang==='uz'?'Reja jadalligi':'Plan intensity')+'</div><div class="grid grid-cols-3 gap-1.5">'+[['gentle',S.lang==='ru'?'Мягкий':S.lang==='uz'?'Yengil':'Gentle'],['balanced',S.lang==='ru'?'Сбалансированный':S.lang==='uz'?'Muvozanatli':'Balanced'],['ambitious',S.lang==='ru'?'Интенсивный':S.lang==='uz'?'Jadal':'Ambitious']].map(x=>'<button class="chip text-center '+(obData.difficulty===x[0]?'on':'')+'" onclick="obSet(\'difficulty\',\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>'
+    +'<div class="text-[12px] font-bold text-white/75 mt-5 mb-2">'+(S.lang==='ru'?'Когда удобно заниматься?':S.lang==='uz'?'Qachon shug‘ullanish qulay?':'Preferred study time')+'</div><div class="grid grid-cols-3 gap-1.5">'+[['morning',S.lang==='ru'?'Утро':S.lang==='uz'?'Ertalab':'Morning'],['afternoon',S.lang==='ru'?'День':S.lang==='uz'?'Kunduzi':'Afternoon'],['evening',S.lang==='ru'?'Вечер':S.lang==='uz'?'Kechqurun':'Evening']].map(x=>'<button class="chip text-center '+(obData.schedule===x[0]?'on':'')+'" onclick="obSet(\'schedule\',\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>'
     +'<label class="text-[12px] font-bold text-white/75 block mt-5 mb-1.5">'+t('deadlineLbl')+'</label><input type="date" class="input" min="'+todayKey()+'" value="'+obData.deadline+'" onchange="obData.deadline=this.value">'
     +'<div class="text-[12px] font-bold text-white/75 mt-5 mb-2">'+t('dailyMins')+'</div><div class="grid grid-cols-4 gap-1.5">'+[15,30,45,60].map(m=>'<button class="chip text-center '+(obData.daily===m?'on':'')+'" onclick="obSet(\'daily\','+m+')">'+m+'</button>').join('')+'</div>'
     +'<div class="flex gap-2 mt-6"><button class="btn-ghost flex-1" onclick="obGo(-1)">← '+t('backBtn')+'</button><button class="btn flex-1" onclick="obGo(1)">'+t('nextBtn')+' →</button></div></div>';
@@ -744,7 +764,7 @@ function finishOb(){
   const name=(obData.name||'').trim()||'Learner';
   let tar=obData.tar,cur=obData.cur;
   if(obData.goal!=='education'&&LEVELS.indexOf(tar)<=LEVELS.indexOf(cur))tar=LEVELS[Math.min(LEVELS.length-1,LEVELS.indexOf(cur)+1)];
-  S.profile={name,goal:obData.goal,focus:obData.focus||'exam',cur,tar,deadline:obData.deadline<todayKey()?todayKey(addDays(new Date(),84)):obData.deadline,daily:obData.daily,answers:obData.answers||{},experience:obData.experience||'beginner',createdAt:editing?S.profile.createdAt:todayKey()};
+  S.profile={name,goal:obData.goal,focus:obData.focus||'exam',cur,tar,deadline:obData.deadline<todayKey()?todayKey(addDays(new Date(),84)):obData.deadline,daily:obData.daily,answers:obData.answers||{},experience:obData.experience||'beginner',difficulty:obData.difficulty||'balanced',schedule:obData.schedule||'morning',createdAt:editing?S.profile.createdAt:todayKey()};
   if(!editing||previousGoal!==obData.goal){if(previousGoal!==obData.goal){S.completedTotal=0;S.activity={};S.streakCount=0;S.lastDoneDate=''}S.tasksDate='';rollover()}
   if(!editing&&!S.chat.length)S.chat=[{r:'ai',x:t('ai_welcome')}]
   obOpen=false;save();
